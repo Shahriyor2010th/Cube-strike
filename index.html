@@ -3,14 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <title>Cube Strike</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%AB%3C/text%3E%3C/svg%3E"
-    />
-    <meta
-      name="description"
-      content="Cube Strike - a CS-style cube shooter that runs in your browser."
-    />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
@@ -569,6 +561,170 @@
           grid-column: 1;
         }
       }
+      #mini {
+        right: 14px;
+        top: 14px;
+        width: 150px;
+        height: 150px;
+        border: 2px solid #5a4a2a;
+        border-radius: 4px;
+        opacity: 0.9;
+      }
+      #feed {
+        top: 176px !important;
+      }
+      #inv {
+        left: 24px;
+        bottom: 70px;
+        font-size: 13px;
+        letter-spacing: 0.05em;
+      }
+      #inv i {
+        color: var(--ac);
+        font-style: normal;
+      }
+      #hint {
+        left: 50%;
+        top: 96px;
+        transform: translateX(-50%);
+        font-size: 13px;
+        letter-spacing: 0.2em;
+        color: var(--ac);
+      }
+      #fb {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 3;
+      }
+      #shopgrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px;
+        width: min(820px, 94vw);
+        max-height: 54vh;
+        overflow: auto;
+      }
+      #shopgrid .card {
+        width: auto;
+        text-align: center;
+        align-items: center;
+      }
+      #shopgrid img {
+        width: 100%;
+        border-radius: 3px;
+        background: #1a160e;
+      }
+      .it .pr {
+        color: var(--ac);
+        font-weight: bold;
+      }
+      .it.dim {
+        opacity: 0.4;
+      }
+      .it.own {
+        border-color: #4caf50;
+      }
+      #endb {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        width: min(640px, 94vw);
+        max-height: 40vh;
+        overflow: auto;
+      }
+      .ec {
+        flex: 1;
+        background: #0009;
+        border-top: 3px solid var(--c);
+      }
+      .eh {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        letter-spacing: 0.12em;
+        font-size: 14px;
+      }
+      .eh b:last-child {
+        font:
+          28px Impact,
+          "Arial Black",
+          sans-serif;
+      }
+      .er {
+        display: grid;
+        grid-template-columns: 28px 1fr 40px;
+        padding: 3px 12px;
+        font-size: 13px;
+        text-align: left;
+        border-bottom: 1px solid #ffffff10;
+      }
+      .er.me {
+        color: #ffd77a;
+        font-weight: bold;
+      }
+      .er span:last-child {
+        text-align: right;
+      }
+      #spec {
+        left: 50%;
+        bottom: 64px;
+        transform: translateX(-50%);
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        background: #000a;
+        padding: 6px 14px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+      .cards img {
+        width: 100%;
+        border-radius: 3px;
+        background: #1a160e;
+        margin-bottom: 4px;
+      }
+      #menu {
+        overflow-y: auto;
+        justify-content: flex-start !important;
+        padding: 12px 12px 24px;
+      }
+      .scr {
+        margin: auto 0;
+        width: 100%;
+      }
+      .two {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .grp {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      #s-start {
+        gap: 8px;
+      }
+      #s-start .cards {
+        gap: 8px;
+      }
+      #s-start .card {
+        width: 146px;
+        padding: 7px;
+        gap: 2px;
+        font-size: 13px;
+      }
+      #s-start .card small {
+        font-size: 10px;
+      }
+      #s-start .cards img {
+        margin-bottom: 2px;
+      }
     </style>
   </head>
   <body class="paused">
@@ -581,6 +737,11 @@
     <div id="flash"></div>
     <div id="scope"></div>
     <div id="tab"></div>
+    <canvas id="mini" class="h" width="150" height="150"></canvas>
+    <div id="inv" class="h"></div>
+    <div id="hint" class="h"></div>
+    <div id="spec" class="h"></div>
+    <div id="fb"></div>
     <div id="msg" class="h"></div>
     <div id="menu" class="m-land">
       <div class="scr" id="s-main" style="display: flex">
@@ -607,19 +768,40 @@
           <div class="card" data-v="1">
             <b>Desert</b><small>Large &middot; long range</small>
           </div>
-        </div>
-        <div class="lbl">GAME MODE</div>
-        <div class="cards" id="modes">
-          <div class="card" data-v="0">
-            <b>Team fight</b
-            ><small>3 min &middot; first to 30 &middot; two teams</small>
-          </div>
-          <div class="card" data-v="1">
-            <b>Deadly fight</b
-            ><small>120 s &middot; free-for-all &middot; kills heal</small>
+          <div class="card" data-v="2">
+            <b>Dust II</b
+            ><small>Large &middot; corridors, two bomb sites</small>
           </div>
         </div>
-        <div class="lbl">Nothing selected = Team fight on Dust</div>
+        <div class="two">
+          <div class="grp">
+            <div class="lbl">GAME MODE</div>
+            <div class="cards" id="modes">
+              <div class="card" data-v="0">
+                <b>Team fight</b
+                ><small>7 rounds &middot; last team standing</small>
+              </div>
+              <div class="card" data-v="1">
+                <b>Deadly fight</b
+                ><small>120 s &middot; free-for-all &middot; kills heal</small>
+              </div>
+            </div>
+          </div>
+          <div class="grp">
+            <div class="lbl">SIDE</div>
+            <div class="cards" id="sides">
+              <div class="card" data-v="0">
+                <b>Terrorists</b><small>Spawn south</small>
+              </div>
+              <div class="card" data-v="1">
+                <b>Special Forces</b><small>Spawn north</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lbl">
+          Nothing selected = Team fight on Dust as Terrorists
+        </div>
         <div class="btns">
           <button class="big" id="b-go">START GAME</button
           ><button class="big sec back">BACK</button>
@@ -666,26 +848,26 @@
           ><span></span>
           <h4>BOTS (applied on resume / new match)</h4>
           <label
-            >Enemy bots
+            >Terrorist bots
             <span
-              ><b id="v-nb">6</b>
+              ><b id="v-nt">4</b>
               <input
                 type="range"
-                data-k="nb"
+                data-k="nt"
                 min="0"
                 max="20"
-                value="6" /></span
+                value="4" /></span
           ></label>
           <label
-            >Teammate bots
+            >Special Forces bots
             <span
-              ><b id="v-na">2</b>
+              ><b id="v-ns">4</b>
               <input
                 type="range"
-                data-k="na"
+                data-k="ns"
                 min="0"
-                max="10"
-                value="2" /></span
+                max="20"
+                value="4" /></span
           ></label>
           <label
             >Difficulty
@@ -703,6 +885,15 @@
         </div>
         <button class="big sec back">BACK</button>
       </div>
+      <div class="scr" id="s-shop">
+        <h1 class="ttl sm">SHOP</h1>
+        <div class="sub">
+          <span id="money"></span> &middot; <span id="shopt"></span>
+        </div>
+        <div id="shopgrid"></div>
+        <div id="shopmsg" class="lbl">&nbsp;</div>
+        <button class="big" id="shopdone">DONE &mdash; PLAY</button>
+      </div>
       <div class="scr" id="s-pause">
         <h1 class="ttl">PAUSED</h1>
         <div class="sub">Match in progress</div>
@@ -710,12 +901,14 @@
           <button class="big" id="p-res">RESUME</button
           ><button class="big sec" id="p-set">SETTINGS</button
           ><button class="big sec" id="p-new">NEW MATCH</button
+          ><button class="big sec" id="p-side">CHANGE SIDE</button
           ><button class="big sec" id="p-main">MAIN MENU</button>
         </div>
       </div>
       <div class="scr" id="s-end">
         <h1 class="ttl" id="ttl2"></h1>
         <div class="sub" id="res2"></div>
+        <div id="endb"></div>
         <div class="col">
           <button class="big" id="e-again">PLAY AGAIN</button
           ><button class="big sec" id="e-main">MAIN MENU</button>
@@ -741,11 +934,14 @@
           ><span><kbd>Space</kbd>jump</span><span><kbd>Shift</kbd>crouch</span
           ><span><kbd>1-4</kbd>AK-47 / pistol / knife / sniper</span
           ><span><kbd>Wheel</kbd>switch</span><span><kbd>R</kbd>reload</span
-          ><span><kbd>Tab</kbd>scoreboard</span><span><kbd>Esc</kbd>pause</span>
+          ><span><kbd>Tab</kbd>scoreboard</span><span><kbd>B</kbd>shop</span
+          ><span><kbd>5 6 7</kbd>grenades (click to throw)</span
+          ><span><kbd>H</kbd>medkit</span><span><kbd>Esc</kbd>pause</span>
         </div>
         <div class="tip">
           Headshots deal double damage &middot; Deadly fight: everyone is an
-          enemy and kills heal you &middot; green medkits heal 40
+          enemy and kills heal you &middot; open the shop (B) in the first 15
+          seconds
         </div>
       </div>
     </div>
@@ -760,8 +956,9 @@
         sens: 100,
         aa: false,
         ff: false,
-        nb: 6,
-        na: 2,
+        nt: 4,
+        ns: 4,
+        side: 0,
         diff: 1,
         bw: [true, true, true, true],
       };
@@ -937,7 +1134,15 @@
         );
       }
       function box(x, z, w, d, h, c) {
-        const big = c != CR && c != BL && w >= 8 && d >= 8 && h >= 3 && h <= 5,
+        const big =
+            c != CR &&
+            c != BL &&
+            w >= 8 &&
+            d >= 8 &&
+            w <= 24 &&
+            d <= 24 &&
+            h >= 3 &&
+            h <= 5,
           k = c == CR ? "crate" : c == BL ? "door" : big ? "house" : "sand",
           sc = k == "house" ? 6 : 4,
           vw = w - 0.03,
@@ -1006,6 +1211,143 @@
         m.position.set(x, 0.02, z);
         MG.add(m);
       }
+      let NV = null;
+      function carveMap(rects, cs, S) {
+        const n = (2 * S) / cs,
+          G = Array.from({ length: n }, () => Array(n).fill(1)),
+          W = [];
+        rects.forEach(([a, b, c, d, f]) => {
+          for (let r = b; r <= d; r++)
+            for (let k = a; k <= c; k++) G[r][k] = f ? 1 : 0;
+        });
+        let act = {};
+        for (let r = 0; r <= n; r++) {
+          const nk = {};
+          if (r < n) {
+            for (let k = 0; k < n; ) {
+              if (G[r][k]) {
+                const a = k;
+                while (k < n && G[r][k]) k++;
+                const key = a + "-" + (k - 1);
+                nk[key] = act[key] || { a, b: k - 1, r0: r };
+              } else k++;
+            }
+          }
+          for (const key in act)
+            if (!nk[key]) {
+              const q = act[key],
+                w = (q.b - q.a + 1) * cs,
+                d = (r - q.r0) * cs;
+              W.push([
+                ((q.a + q.b + 1) / 2) * cs - S,
+                ((q.r0 + r) / 2) * cs - S,
+                w,
+                d,
+                w * d <= 500 ? 4.5 : 6,
+              ]);
+            }
+          act = nk;
+        }
+        return W;
+      }
+      function tsp(t, pl) {
+        let p;
+        for (let i = 0; i < 20; i++) {
+          const q = MAP.sp && MAP.sp[t];
+          p = q
+            ? { x: q[0] + R() * (q[1] - q[0]), z: q[2] + R() * (q[3] - q[2]) }
+            : t
+              ? {
+                  x: (R() * 2 - 1) * (MAP.S - 5),
+                  z: -(MAP.S * 0.5 + R() * MAP.S * 0.4),
+                }
+              : pl
+                ? tsp(0, 1)
+                : {
+                    x: (R() * 2 - 1) * (MAP.S - 5),
+                    z: MAP.S * 0.5 + R() * MAP.S * 0.4,
+                  };
+          if (free(p.x, p.z, 1)) return p;
+        }
+        return p;
+      }
+      function buildNav() {
+        const S = MAP.S,
+          cs = 2.5,
+          n = Math.round((2 * S) / cs),
+          g = new Uint8Array(n * n);
+        for (let r = 0; r < n; r++)
+          for (let c = 0; c < n; c++)
+            g[r * n + c] = free(c * cs - S + cs / 2, r * cs - S + cs / 2, 0.6)
+              ? 0
+              : 1;
+        NV = { S, cs, n, g };
+      }
+      function clear(a, b) {
+        const d = H(b.x - a.x, b.z - a.z),
+          n = Math.ceil(d / 0.8);
+        for (let k = 1; k <= n; k++)
+          if (
+            blocked(
+              a.x + ((b.x - a.x) * k) / n,
+              a.z + ((b.z - a.z) * k) / n,
+              0,
+              0.5,
+            )
+          )
+            return false;
+        return true;
+      }
+      function path(x0, z0, x1, z1) {
+        const { S, cs, n, g } = NV,
+          cl = (v) => Math.max(0, Math.min(n - 1, Math.floor((v + S) / cs))),
+          st = cl(z0) * n + cl(x0),
+          t = cl(z1) * n + cl(x1);
+        if (g[t]) return null;
+        const pv = new Int32Array(n * n).fill(-2);
+        pv[st] = -1;
+        const q = [st];
+        for (let i = 0; i < q.length && pv[t] == -2; i++) {
+          const u = q[i],
+            ux = u % n,
+            uz = (u / n) | 0;
+          for (const [dx, dz] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ]) {
+            const x = ux + dx,
+              z = uz + dz;
+            if (x < 0 || z < 0 || x >= n || z >= n) continue;
+            const v = z * n + x;
+            if (g[v] || pv[v] != -2) continue;
+            pv[v] = u;
+            q.push(v);
+          }
+        }
+        if (pv[t] == -2) return null;
+        const o = [];
+        for (let v = t; v != -1; v = pv[v])
+          o.push({
+            x: (v % n) * cs - S + cs / 2,
+            z: ((v / n) | 0) * cs - S + cs / 2,
+          });
+        o.reverse();
+        const sm = [];
+        let a = { x: x0, z: z0 },
+          i = 0;
+        while (i < o.length) {
+          let j = o.length - 1;
+          while (j > i && !clear(a, o[j])) j--;
+          sm.push(o[j]);
+          a = o[j];
+          i = j + 1;
+        }
+        return sm;
+      }
+      const cr = (c, r, w, d, h) => [c * 5 - 60, r * 5 - 60, w, d, h],
+        cr4 = (c, r, w, d, h) => [c * 4 - 80, r * 4 - 80, w, d, h];
       const MAPS = [
         {
           S: 40,
@@ -1106,6 +1448,87 @@
             ["B", -40, -22],
           ],
         },
+        {
+          S: 80,
+          sky: 0xa9d0ee,
+          fog: 0xd8c08e,
+          floor: 0xd2b784,
+          sp: { 0: [-20, 24, 58, 74], 1: [-8, 12, -66, -46] },
+          walls: carveMap(
+            [
+              [14, 34, 26, 38],
+              [16, 30, 24, 33],
+              [19, 16, 21, 33],
+              [14, 14, 25, 17],
+              [19, 10, 21, 13],
+              [17, 3, 23, 9],
+              [24, 5, 26, 6],
+              [16, 5, 16, 6],
+              [27, 3, 38, 13],
+              [4, 3, 15, 13],
+              [10, 14, 13, 18],
+              [11, 18, 13, 25],
+              [6, 25, 12, 27],
+              [6, 27, 8, 36],
+              [8, 35, 13, 37],
+              [11, 28, 11, 34],
+              [2, 17, 8, 22],
+              [9, 17, 9, 18],
+              [14, 20, 17, 23],
+              [18, 21, 18, 22],
+              [22, 19, 26, 20],
+              [25, 12, 26, 20],
+              [23, 24, 28, 28],
+              [22, 26, 22, 27],
+              [29, 26, 32, 27],
+              [33, 26, 36, 36],
+              [31, 14, 34, 26],
+              [27, 35, 32, 37],
+              [30, 27, 30, 34],
+              [37, 28, 39, 29],
+              [17, 15, 17, 16, 1],
+              [22, 15, 22, 16, 1],
+              [31, 8, 32, 9, 1],
+              [35, 10, 36, 11, 1],
+              [7, 6, 8, 7, 1],
+              [11, 10, 12, 10, 1],
+              [19, 36, 21, 36, 1],
+            ],
+            4,
+            80,
+          ),
+          crates: [
+            cr4(29, 6, 4, 4, 2.4),
+            cr4(33, 8, 3, 3, 1.2),
+            cr4(36, 5, 3, 3, 1.2),
+            cr4(30, 11, 3, 3, 1.2),
+            cr4(34, 12, 2, 2, 1.2),
+            cr4(6, 5, 4, 4, 2.4),
+            cr4(9, 8, 3, 3, 1.2),
+            cr4(12, 5, 3, 3, 1.2),
+            cr4(5, 11, 3, 3, 1.2),
+            cr4(20, 15.5, 3, 3, 1.2),
+            cr4(20, 24, 3, 3, 1.2),
+            cr4(20, 29, 3, 3, 1.2),
+            cr4(17, 36, 3, 3, 1.2),
+            cr4(23, 35.5, 3, 3, 1.2),
+            cr4(18, 6, 3, 3, 1.2),
+            cr4(22, 7, 2, 2, 1.2),
+            cr4(15.5, 21.5, 2, 2, 1.2),
+            cr4(26, 26, 3, 3, 1.2),
+            cr4(4, 19.5, 3, 3, 1.2),
+            cr4(34, 30, 3, 3, 1.2),
+            cr4(32.5, 20, 3, 3, 2.4),
+            cr4(38, 28.5, 2, 2, 1.2),
+            cr4(7, 31, 2, 2, 1.2),
+            cr4(12, 21, 2, 2, 1.2),
+          ],
+          doors: [cr4(19.3, 16.5, 1.5, 6, 6), cr4(20.7, 16.5, 1.5, 6, 6)],
+          labels: [
+            ["A", 48, -48],
+            ["B", -44, -48],
+          ],
+        },
       ];
       function buildMap(i) {
         if (MG) scene.remove(MG);
@@ -1146,6 +1569,7 @@
             }
           }
         }
+        buildNav();
       }
       buildMap(0);
       function free(x, z, r = 0.6) {
@@ -1213,7 +1637,8 @@
         }
         return tn;
       }
-      function rworld(o, d, max) {
+      const SMK = [];
+      function rworld(o, d, max, ns) {
         let m = max;
         for (const b of B) {
           const t = rbox(o, d, b.x0, b.x1, 0, b.top, b.z0, b.z1);
@@ -1223,6 +1648,18 @@
           const t = -o.y / d.y;
           if (t > 0 && t < m) m = t;
         }
+        if (!ns)
+          for (const q of SMK) {
+            const ox = q.x - o.x,
+              oy = q.y - o.y,
+              oz = q.z - o.z,
+              tc = ox * d.x + oy * d.y + oz * d.z,
+              d2 = ox * ox + oy * oy + oz * oz - tc * tc;
+            if (tc > 0 && d2 < q.r * q.r) {
+              const t = Math.max(0, tc - Math.sqrt(q.r * q.r - d2));
+              if (t < m) m = t;
+            }
+          }
         return m;
       }
 
@@ -1440,7 +1877,14 @@
         }
       }
       function startMusic() {
-        if (!AC || mus || locked || quiet) return;
+        if (
+          !AC ||
+          mus ||
+          locked ||
+          quiet ||
+          $("s-shop").style.display == "flex"
+        )
+          return;
         const g = AC.createGain(),
           f = AC.createBiquadFilter();
         f.frequency.value = 9000;
@@ -1567,13 +2011,16 @@
       function resetAmmo() {
         WS.forEach((w) => {
           w.ammo = w.mag;
-          w.res = { "AK-47": 90, PISTOL: 48, SNIPER: 20 }[w.n] || 0;
+          w.res = 0;
         });
       }
       resetAmmo();
       let mvA = 0,
         bobT = 0,
-        stepA = 0;
+        stepA = 0,
+        gsel = 0,
+        own = [false, true, true, false];
+      const SP = { mode: 0, pm: 0, t: null, fx: 0, fy: 0, fz: 0 };
       let cur = 0,
         cd = 0,
         rl = 0,
@@ -1617,7 +2064,9 @@
       fll.position.set(0.26, -0.2, -1.2);
       vr.add(fll);
       function sel(i) {
+        if (!own[i]) return;
         cur = i;
+        gsel = 0;
         tone(520, 0.04, "triangle", 0.1);
         rl = 0;
         vm.forEach((v, j) => (v.visible = j == i));
@@ -1628,7 +2077,7 @@
       $("bar").innerHTML = WS.map(
         (w, i) => `<span>${i + 1} ${w.n}</span>`,
       ).join("");
-      sel(0);
+      sel(1);
 
       function ray(range, spread) {
         const d = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
@@ -1662,7 +2111,7 @@
               d.z * 0.2 + bt[2] * 0.8,
             ).normalize();
         }
-        let t = rworld(o, d, range),
+        let t = rworld(o, d, range, true),
           hit = null;
         for (const b of bots) {
           if (b.dead || (!hostile(P, b) && !S.ff)) continue;
@@ -1695,6 +2144,7 @@
         b.seen = 9;
       }
       function fire() {
+        if (!P.alive || M.re > 0 || M.rb > 0) return;
         const w = WS[cur],
           aimed = aim > 0.5;
         if (cur == 2) {
@@ -1769,7 +2219,19 @@
       let diff = 1;
       const bots = [];
       let bid = 1;
-      const M = { mode: 0, on: false, over: false, t: 180, ts: [0, 0], mt: 0 },
+      const M = {
+          mode: 0,
+          on: false,
+          over: false,
+          t: 180,
+          ts: [0, 0],
+          mt: 0,
+          shopT: 0,
+          round: 1,
+          rb: 0,
+          re: 0,
+          rw: -1,
+        },
         MK = [];
       const hostile = (a, b) => M.mode == 1 || a.team != b.team;
       const hpCap = (o) =>
@@ -1843,9 +2305,11 @@
         m.scale.set(1.6, 0.4, 1);
         m.position.y = 2.25;
         b.g.add(m);
+        b.tag = m;
       }
       function mkBot() {
         const g = new THREE.Group();
+        g.rotation.order = "YXZ";
         g.lg = [-0.14, 0.14].map((x) => {
           const p = new THREE.Group();
           p.position.set(x, 0.8, 0);
@@ -1853,43 +2317,45 @@
           g.add(p);
           return p;
         });
+        const u = new THREE.Group();
+        u.position.y = 0.8;
+        g.add(u);
+        g.up = u;
+        g.arm = new THREE.Group();
+        g.arm.position.set(-0.4, 0.6, 0);
+        u.add(g.arm);
         g.sh = [
-          part(g, 0.6, 0.7, 0.35, 0, 0, 1.15, 0),
-          part(g, 0.2, 0.6, 0.2, 0, -0.4, 1.1, 0),
-          part(g, 0.2, 0.45, 0.2, 0, 0.38, 1.15, -0.15),
-          part(g, 0.34, 0.12, 0.34, 0, 0, 1.85, 0),
+          part(u, 0.6, 0.7, 0.35, 0, 0, 0.35, 0),
+          part(g.arm, 0.2, 0.6, 0.2, 0, 0, -0.3, 0),
+          part(u, 0.2, 0.45, 0.2, 0, 0.38, 0.35, -0.15),
+          part(u, 0.34, 0.12, 0.34, 0, 0, 1.05, 0),
         ];
         g.hold = new THREE.Group();
-        g.hold.position.set(0.38, 1.1, -0.25);
+        g.hold.position.set(0.38, 0.3, -0.25);
         g.guns = [0, 1, 2, 3].map((i) => {
           const w = gun(i);
           g.hold.add(w);
           return w;
         });
-        g.add(g.hold);
-        part(g, 0.32, 0.32, 0.32, 0xe0b48a, 0, 1.65, 0);
-        part(g, 0.06, 0.06, 0.02, 0x111111, -0.08, 1.69, -0.165);
-        part(g, 0.06, 0.06, 0.02, 0x111111, 0.08, 1.69, -0.165);
-        part(g, 0.13, 0.03, 0.02, 0x8a2a2a, 0, 1.58, -0.165);
+        u.add(g.hold);
+        part(u, 0.32, 0.32, 0.32, 0xe0b48a, 0, 0.85, 0);
+        part(u, 0.06, 0.06, 0.02, 0x111111, -0.08, 0.89, -0.165);
+        part(u, 0.06, 0.06, 0.02, 0x111111, 0.08, 0.89, -0.165);
+        part(u, 0.13, 0.03, 0.02, 0x8a2a2a, 0, 0.78, -0.165);
         scene.add(g);
         return g;
       }
       function skin(b) {
         b.g.sh.forEach((m) =>
           m.material.color.setHex(
-            M.mode ? 0xd08a1e : b.team ? 0xb03a2e : 0x2f5fb0,
+            M.mode ? 0xd08a1e : b.team ? 0x2a4a8a : 0x8a7a4a,
           ),
         );
       }
       function spawnBot(b) {
         let p;
         for (let i = 0; i < 30; i++) {
-          p = M.mode
-            ? rpt()
-            : {
-                x: (R() * 2 - 1) * (MAP.S - 5),
-                z: (b.team ? -1 : 1) * (MAP.S * 0.5 + R() * MAP.S * 0.4),
-              };
+          p = M.mode ? rpt() : tsp(b.team);
           if (free(p.x, p.z, 1) && (!M.mode || H(p.x - P.x, p.z - P.z) > 20))
             break;
         }
@@ -1901,6 +2367,7 @@
           dead: false,
           yaw: R() * 6,
           hasT: false,
+          wp: null,
           stuck: 0,
           seen: 0,
           cd: 0,
@@ -1918,6 +2385,12 @@
           crT: 0,
         });
         b.g.visible = true;
+        b.g.rotation.x = b.g.rotation.z = 0;
+        b.g.scale.y = 1;
+        b.g.up.rotation.set(0, 0, 0);
+        b.g.arm.rotation.set(0, 0, 0);
+        b.g.hold.rotation.set(0, 0, 0);
+        if (b.tag) b.tag.visible = true;
         skin(b);
       }
       function setBots(na, ne) {
@@ -1945,12 +2418,9 @@
       function award(k, v, head) {
         const tk = M.mode == 0 && k.team == v.team;
         k.kills = (k.kills || 0) + (tk ? -1 : 1);
-        if (M.mode == 0) M.ts[k.team] += tk ? -1 : 1;
-        else k.hp = Math.min(hpCap(k), k.hp + 30);
-        if (k === P) {
-          WS[0].res += 30;
-          WS[1].res += 6;
-        }
+        if (M.mode == 1) k.hp = Math.min(hpCap(k), k.hp + 30);
+        if (k === P)
+          P.money = Math.max(0, Math.min(16000, P.money + (tk ? -300 : 300)));
         feed(nm(k) + " killed " + nm(v) + (head ? " (HS)" : ""));
       }
       function hurtBot(b, n, k, head) {
@@ -1958,7 +2428,9 @@
         b.hp -= n;
         if (b.hp <= 0) {
           b.dead = true;
-          b.g.visible = false;
+          b.dt = 0;
+          b.dv = R() < 0.5 ? -1 : 1;
+          if (b.tag) b.tag.visible = false;
           b.rt = 3 + R() * 3;
           b.deaths = (b.deaths || 0) + 1;
           dsnd(1 - Math.min(H(b.x - P.x, b.z - P.z), 60) / 60);
@@ -1976,13 +2448,17 @@
           P.alive = false;
           P.deaths++;
           P.rt = 3;
+          P.dd = 0;
           $("msg").textContent = "YOU DIED";
+          $("flash").style.opacity = 0.85;
           dsnd(1.5);
           tone(80, 0.8, "sine", 0.3, 35);
-          award(k, P);
+          if (k !== P) award(k, P);
         }
       }
       function respawn() {
+        M.shopT = 15;
+        P.dd = 0;
         P.alive = true;
         P.hp = 100;
         P.vy = 0;
@@ -1991,8 +2467,11 @@
           M.mode ? rpt() : { x: R() * 16 - 8, z: MAP.S - 10 + R() * 6 },
         );
         P.y = 0;
-        resetAmmo();
+        WS.forEach((w) => {
+          if (w.mag) w.ammo = w.mag;
+        });
         rl = 0;
+        gsel = 0;
         $("msg").textContent = "";
       }
       const BW = [
@@ -2003,6 +2482,7 @@
         ],
         BZ = [1, 0.3, 0, 1.3];
       function botShoot(b, t, dist) {
+        b.sh = performance.now();
         const D = DIFF[diff],
           W = BW[b.w],
           kn = b.w == 2;
@@ -2036,13 +2516,32 @@
       }
       function updBot(b, dt) {
         if (b.dead) {
+          b.dt += dt;
+          const q = Math.min(1, b.dt * 2.2),
+            e = 1 - (1 - q) * (1 - q),
+            g = b.g;
+          g.rotation.x = e * 1.5;
+          g.rotation.z = b.dv * 0.5 * e;
+          g.rotation.y = b.yaw + b.dv * 0.9 * e;
+          g.position.y = Math.sin(Math.min(1, q * 1.6) * Math.PI) * 0.35;
+          g.up.rotation.x = 0.5 * Math.sin(q * Math.PI);
+          g.lg[0].rotation.x = -0.9 * e;
+          g.lg[1].rotation.x = 0.6 * e;
+          g.arm.rotation.z = -2.4 * e;
+          g.arm.rotation.x = 0;
+          g.hold.rotation.x = 1.4 * e;
           b.rt -= dt;
-          if (b.rt <= 0 && !M.over) spawnBot(b);
+          if (b.rt <= 0 && !M.over && M.mode == 1) spawnBot(b);
           return;
         }
         const D = DIFF[diff];
         let t = b.tg;
         if (t && (t.dead || (t === P && !P.alive))) t = b.tg = null;
+        if (b.blind > 0) {
+          b.blind -= dt;
+          t = b.tg = null;
+          b.scan = 0.3;
+        }
         b.scan -= dt;
         if (b.scan <= 0) {
           b.scan = 0.25;
@@ -2087,7 +2586,7 @@
               b.swT = 0.5;
               b.nw = dw;
             }
-            if (b.cd <= 0 && !b.rlT && !b.swT) {
+            if (b.cd <= 0 && !b.rlT && !b.swT && !(M.re > 0)) {
               b.cd = D.rate * BW[b.w].r * (0.8 + R() * 0.4);
               botShoot(b, t, dist);
             }
@@ -2097,17 +2596,17 @@
         } else {
           b.seen = 0;
           b.cw = 0;
-          if (!b.hasT || H(b.tx - b.x, b.tz - b.z) < 1.2 || b.stuck > 1) {
-            const p = rpt();
-            if (!M.mode && R() < 0.6)
-              p.z = (b.team ? 1 : -1) * R() * (MAP.S - 4);
-            b.tx = p.x;
-            b.tz = p.z;
-            b.hasT = true;
+          if (!b.wp || !b.wp.length || b.stuck > 1) {
+            const p = !M.mode && R() < 0.6 ? tsp(b.team ? 0 : 1) : rpt();
+            b.wp = path(b.x, b.z, p.x, p.z) || [];
             b.stuck = 0;
           }
-          b.yaw = Math.atan2(-(b.tx - b.x), -(b.tz - b.z));
-          sp = D.spd;
+          while (b.wp.length && H(b.wp[0].x - b.x, b.wp[0].z - b.z) < 1)
+            b.wp.shift();
+          if (b.wp.length) {
+            b.yaw = Math.atan2(-(b.wp[0].x - b.x), -(b.wp[0].z - b.z));
+            sp = D.spd;
+          }
         }
         sp *= 1 - 0.5 * b.ch;
         if (sp) {
@@ -2132,16 +2631,35 @@
             b.mag = BW[b.w].m;
           }
         }
-        b.ph += sp ? dt * sp * 2.2 : 0;
-        const sw = sp ? Math.sin(b.ph) * 0.8 : 0,
-          g = b.g;
+        b.ph += sp ? dt * sp * 2.4 : 0;
+        const mvf = Math.min(1, sp / 3),
+          sw = Math.sin(b.ph) * 0.9 * mvf,
+          g = b.g,
+          u = g.up,
+          rlo = b.rlT > 0,
+          sho = b.swT > 0,
+          tm = performance.now() / 1000;
         g.lg[0].rotation.x = sw;
         g.lg[1].rotation.x = -sw;
-        g.hold.rotation.x = (b.rlT > 0 ? -0.8 : 0) + (b.swT > 0 ? -0.6 : 0);
+        g.arm.rotation.x = rlo
+          ? -1.15 + Math.sin(tm * 14) * 0.08
+          : sho
+            ? -0.5
+            : -sw * 0.9;
+        u.rotation.set(
+          -0.12 * mvf,
+          sw * 0.12 + (rlo ? 0.25 : 0),
+          Math.sin(b.ph) * 0.04 * mvf,
+        );
+        g.hold.rotation.set(
+          (rlo ? -0.7 : 0) + (sho ? -0.6 : 0),
+          rlo ? 0.4 : 0,
+          rlo ? Math.sin(tm * 14) * 0.1 : 0,
+        );
         b.ch += (b.cw - b.ch) * Math.min(1, dt * 10);
         g.scale.y = 1 - 0.3 * b.ch;
         g.guns.forEach((w, i) => (w.visible = i == b.w));
-        g.position.set(b.x, sp ? Math.abs(Math.sin(b.ph)) * 0.05 : 0, b.z);
+        g.position.set(b.x, Math.abs(Math.sin(b.ph)) * 0.07 * mvf, b.z);
         g.rotation.y = b.yaw;
       }
       function addMed() {
@@ -2164,16 +2682,29 @@
       }
       function tick(dt) {
         if (!M.on || M.over) return;
+        if (M.mode == 0 && M.rb > 0) {
+          M.rb -= dt;
+          if (M.rb <= 0) {
+            if (M.round >= 7) endMatch();
+            else newRound();
+          }
+          return;
+        }
+        if (M.re > 0) {
+          M.re -= dt;
+          if (M.re <= 0) {
+            M.re = 0;
+            endRound();
+          }
+          return;
+        }
         M.t -= dt;
         M.mt -= dt;
         if (M.t <= 10 && M.t > 0 && Math.ceil(M.t) != lastSec) {
           lastSec = Math.ceil(M.t);
           tone(880, 0.08, "square", 0.1);
         }
-        if (M.mt <= 0) {
-          M.mt = 6;
-          if (MK.length < 5) addMed();
-        }
+        if (M.shopT > 0) M.shopT -= dt;
         for (let i = MK.length - 1; i >= 0; i--) {
           const m = MK[i];
           m.life -= dt;
@@ -2204,8 +2735,16 @@
             break;
           }
         }
-        if (M.t <= 0 || (M.mode == 0 && (M.ts[0] >= 30 || M.ts[1] >= 30)))
-          endMatch();
+        if (M.mode == 1) {
+          if (M.t <= 0) endMatch();
+        } else if (
+          [0, 1].some(
+            (t) =>
+              (bots.some((b) => b.team == t) || P.team == t) && alive(t) == 0,
+          ) ||
+          M.t <= 0
+        )
+          startEnd();
       }
       function endMatch() {
         M.over = true;
@@ -2215,8 +2754,8 @@
             (M.ts[0] == M.ts[1]
               ? "DRAW"
               : M.ts[0] > M.ts[1]
-                ? "BLUE TEAM WINS!"
-                : "RED TEAM WINS!") + ` Blue ${M.ts[0]} : ${M.ts[1]} Red`;
+                ? "TERRORISTS WIN!"
+                : "SPECIAL FORCES WIN!") + ` T ${M.ts[0]} : ${M.ts[1]} SF`;
         else {
           let w = P;
           bots.forEach((b) => {
@@ -2228,7 +2767,7 @@
           M.mode == 0
             ? M.ts[0] == M.ts[1]
               ? "draw"
-              : M.ts[0] > M.ts[1]
+              : M.ts[P.team] > M.ts[1 - P.team]
                 ? "win"
                 : "lose"
             : r.startsWith("YOU")
@@ -2243,27 +2782,33 @@
         stopMusic();
         tone(660, 0.15, "square", 0.12);
         setTimeout(() => tone(880, 0.3, "square", 0.12), 200);
+        P.team = S.side = selSide ?? S.side;
         const mi = selMap ?? 0;
         if (MAPS[mi] !== MAP) buildMap(mi);
         diff = S.diff;
         M.mode = selMode ?? 0;
         M.on = true;
         M.over = false;
-        M.t = M.mode ? 120 : 180;
+        M.t = M.mode ? 120 : 60;
         M.ts = [0, 0];
+        M.round = 1;
+        M.rb = 0;
+        M.re = 0;
         M.mt = 6;
         P.kills = P.deaths = 0;
         MK.forEach((m) => scene.remove(m.g));
         MK.length = 0;
-        for (let i = 0; i < 3; i++) addMed();
-        setBots(S.na, S.nb);
+        setBots(S.nt, S.ns);
         bots.forEach((b) => {
           b.kills = 0;
           b.deaths = 0;
           spawnBot(b);
         });
+        resetInv();
         respawn();
-        rend.domElement.requestPointerLock();
+        M.shopT = 15;
+        shopOpen = true;
+        scr("shop");
       }
       function menuState(k, sub) {
         quiet = true;
@@ -2280,9 +2825,10 @@
           draw: "DRAW",
         }[k];
         $("res2").textContent = sub;
+        $("endb").innerHTML = endBoard();
         show("end");
       }
-      const MAPN = ["Dust", "Desert"];
+      const MAPN = ["Dust", "Desert", "Dust II"];
       let tabOn = false,
         tc = "";
       function showTab(on) {
@@ -2293,7 +2839,9 @@
       addEventListener("keydown", (e) => {
         if (e.code == "Tab") {
           e.preventDefault();
-          showTab(true);
+          if (specOn()) {
+            if (!e.repeat) specNext();
+          } else showTab(true);
         }
       });
       addEventListener("keyup", (e) => {
@@ -2323,8 +2871,8 @@
         let h = `<div class="th"><span>${MAPN[MAPS.indexOf(MAP)]}</span><span>${M.mode ? "Deadly Fight" : "Team Fight"}</span><span>${tm}</span></div>`;
         if (M.mode == 0)
           [
-            [0, "BLUE TEAM", "#3f7bd8"],
-            [1, "RED TEAM", "#d8473a"],
+            [0, "TERRORISTS", "#e8a33a"],
+            [1, "SPECIAL FORCES", "#4a8cff"],
           ].forEach(([k, n, c]) => {
             h += `<div class="tt" style="--c:${c}"><b>${n}</b><b>${M.ts[k]}</b></div><table>${th}${rows(srt(all.filter((o) => o.team == k)))}</table>`;
           });
@@ -2343,10 +2891,10 @@
         if (M.mode == 0) {
           a = M.ts[0];
           b = M.ts[1];
-          an = "Blue team";
-          bn = "Red team";
-          ca = "#3f7bd8";
-          cb = "#d8473a";
+          an = "Terrorists";
+          bn = "Special Forces";
+          ca = "#e8a33a";
+          cb = "#4a8cff";
         } else {
           let w = null;
           bots.forEach((x) => {
@@ -2359,7 +2907,7 @@
           ca = "#ffb43a";
           cb = "#d08a1e";
         }
-        const h = `<div class="tb l" style="--c:${ca}"><small>${an}</small><b>${a}</b></div><div id="tm" class="${t <= 10 && M.on ? "low" : ""}">${tm}<small>${M.mode ? "DEADLY FIGHT" : "TEAM FIGHT"}</small></div><div class="tb r" style="--c:${cb}"><b>${b}</b><small>${bn}</small></div><div id="kd">K ${P.kills} &nbsp; D ${P.deaths}${M.mode ? "" : " &nbsp;&middot;&nbsp; FIRST TO 30"}</div>`;
+        const h = `<div class="tb l" style="--c:${ca}"><small>${an}</small><b>${a}</b></div><div id="tm" class="${t <= 10 && M.on ? "low" : ""}">${tm}<small>${M.mode ? "DEADLY FIGHT" : "ROUND " + M.round + "/7 · " + alive(0) + " v " + alive(1)}</small></div><div class="tb r" style="--c:${cb}"><b>${b}</b><small>${bn}</small></div><div id="kd">K ${P.kills} &nbsp; D ${P.deaths}</div>`;
         if (h !== hc) {
           hc = h;
           $("score").innerHTML = h;
@@ -2367,6 +2915,775 @@
         if (tabOn) renderTab();
       }
 
+      function alive(t) {
+        return (
+          bots.filter((b) => !b.dead && b.team == t).length +
+          (t == P.team && P.alive ? 1 : 0)
+        );
+      }
+      function startEnd() {
+        const a = alive(0),
+          b = alive(1);
+        M.rw = a > b ? 0 : b > a ? 1 : -1;
+        M.re = 2;
+      }
+      function endRound() {
+        const w = M.rw;
+        if (w >= 0) M.ts[w]++;
+        M.rb = 4;
+        $("msg").textContent =
+          (w < 0 ? "ROUND DRAW" : w == P.team ? "ROUND WON" : "ROUND LOST") +
+          " \u00b7 T " +
+          M.ts[0] +
+          " : " +
+          M.ts[1] +
+          " SF";
+        P.money = Math.min(16000, P.money + (w == P.team ? 2500 : 1500));
+        tone(w == P.team ? 880 : w < 0 ? 600 : 300, 0.4, "triangle", 0.2);
+      }
+      function changeSide() {
+        P.team = S.side = 1 - P.team;
+        bots.forEach(spawnBot);
+        if (M.mode == 0) M.t = 60;
+        M.rb = 0;
+        M.re = 0;
+        respawn();
+        feed("You joined " + (P.team ? "Special Forces" : "Terrorists"));
+      }
+      function newRound() {
+        M.round++;
+        M.t = 60;
+        M.rb = 0;
+        M.re = 0;
+        bots.forEach(spawnBot);
+        respawn();
+      }
+      function endBoard() {
+        const all = [P, ...bots],
+          li = (l) =>
+            l
+              .slice()
+              .sort((a, b) => (b.kills || 0) - (a.kills || 0))
+              .map(
+                (o, i) =>
+                  `<div class="er${o === P ? " me" : ""}"><span>${i + 1}</span><span>${nm(o)}</span><span>${o.kills || 0}</span></div>`,
+              )
+              .join("");
+        return M.mode == 0
+          ? [
+              [0, "TERRORISTS", "#e8a33a"],
+              [1, "SPECIAL FORCES", "#4a8cff"],
+            ]
+              .map(
+                ([k, n, c]) =>
+                  `<div class="ec" style="--c:${c}"><div class="eh"><b>${n}</b><b>${M.ts[k]}</b></div>${li(all.filter((o) => o.team == k))}</div>`,
+              )
+              .join("")
+          : `<div class="ec" style="--c:#ffb43a"><div class="eh"><b>LEADERBOARD</b><b>${P.kills}</b></div>${li(all)}</div>`;
+      }
+      function specList() {
+        const a = bots.filter((b) => !b.dead && (M.mode || b.team == P.team));
+        return a.length ? a : bots.filter((b) => !b.dead);
+      }
+      function specOn() {
+        return (
+          !P.alive &&
+          M.on &&
+          !M.over &&
+          (P.dd || 0) > 1.3 &&
+          bots.some((b) => !b.dead)
+        );
+      }
+      function specNext() {
+        const l = specList();
+        if (l.length) SP.t = l[(l.indexOf(SP.t) + 1) % l.length];
+      }
+      function specCam(dt) {
+        if (!specOn()) {
+          SP.t = null;
+          SP.mode = 0;
+          SP.pm = 0;
+          return;
+        }
+        const l = specList();
+        let t = SP.t;
+        if (!t || t.dead || !l.includes(t)) t = SP.t = l[0];
+        aim = 0;
+        cam.fov = 75;
+        cam.updateProjectionMatrix();
+        if (SP.mode != SP.pm) {
+          if (SP.mode == 2) {
+            SP.fx = cam.position.x;
+            SP.fy = Math.max(cam.position.y, 2.5);
+            SP.fz = cam.position.z;
+            P.yaw = t.yaw;
+            P.pitch = -0.25;
+          }
+          SP.pm = SP.mode;
+        }
+        const sy = Math.sin(t.yaw),
+          cy = Math.cos(t.yaw),
+          eye = 1.55 - 0.5 * (t.ch || 0);
+        if (SP.mode == 0) {
+          const g = t.tg && !t.tg.dead ? t.tg : null;
+          cam.position.set(t.x - sy * 0.2, eye, t.z - cy * 0.2);
+          cam.rotation.set(
+            g ? Math.atan2((g.y || 0) + 1.3 - eye, H(g.x - t.x, g.z - t.z)) : 0,
+            t.yaw,
+            0,
+          );
+        } else if (SP.mode == 1) {
+          const o = { x: t.x, y: 1.6, z: t.z },
+            L = Math.hypot(sy, 0.45, cy),
+            d = { x: sy / L, y: 0.45 / L, z: cy / L },
+            td = Math.max(0.6, Math.min(3.6, rworld(o, d, 4, true) - 0.3));
+          cam.position.set(o.x + d.x * td, o.y + d.y * td, o.z + d.z * td);
+          cam.lookAt(t.x, 1.3, t.z);
+        } else {
+          const cp = Math.cos(P.pitch),
+            sp = (K.ShiftLeft ? 32 : 15) * dt,
+            f = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0),
+            r = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0),
+            u = (K.KeyE ? 1 : 0) - (K.KeyQ ? 1 : 0);
+          SP.fx += (-Math.sin(P.yaw) * cp * f + Math.cos(P.yaw) * r) * sp;
+          SP.fz += (-Math.cos(P.yaw) * cp * f - Math.sin(P.yaw) * r) * sp;
+          SP.fy += (Math.sin(P.pitch) * f + u) * sp;
+          SP.fx = Math.max(-MAP.S + 1, Math.min(MAP.S - 1, SP.fx));
+          SP.fz = Math.max(-MAP.S + 1, Math.min(MAP.S - 1, SP.fz));
+          SP.fy = Math.max(0.5, Math.min(45, SP.fy));
+          cam.position.set(SP.fx, SP.fy, SP.fz);
+          cam.rotation.set(P.pitch, P.yaw, 0);
+        }
+      }
+      function bnc(x) {
+        x = Math.min(1, x);
+        return x < 0.7
+          ? (x / 0.7) * (x / 0.7)
+          : 1 - 0.12 * Math.sin(((x - 0.7) / 0.3) * Math.PI);
+      }
+      /* ---------- SHOP / GRENADES / MINIMAP ---------- */
+      let gr = { 5: 0, 6: 0, 7: 0 },
+        kits = 0,
+        shopOpen = false;
+      const GRS = [];
+      const IR = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+      });
+      IR.setSize(220, 120);
+      function icon(g, k) {
+        const sc = new THREE.Scene();
+        sc.add(new THREE.HemisphereLight(0xffffff, 0x665544, 1.1));
+        const l = new THREE.DirectionalLight(0xffffff, 0.8);
+        l.position.set(3, 4, 2);
+        sc.add(l, g);
+        const bb = new THREE.Box3().setFromObject(g),
+          c = bb.getCenter(new THREE.Vector3()),
+          z = bb.getSize(new THREE.Vector3()),
+          m = Math.max(z.x, z.y, z.z),
+          cm = new THREE.PerspectiveCamera(30, 220 / 120, 0.1, 50);
+        cm.position.set(c.x + m * (k || 1.6), c.y + m * 0.1, c.z);
+        cm.lookAt(c);
+        IR.render(sc, cm);
+        return IR.domElement.toDataURL();
+      }
+      const mm = (geo, c, x, y, z) => {
+        const m = new THREE.Mesh(geo, mat(c));
+        m.position.set(x, y, z);
+        return m;
+      };
+      function mdl(k) {
+        const g = new THREE.Group(),
+          C = THREE.CylinderGeometry;
+        if (k == "frag")
+          g.add(
+            mm(new THREE.SphereGeometry(0.12, 12, 8), 0x3f5a2c, 0, 0, 0),
+            mm(new C(0.04, 0.04, 0.07, 8), 0x999999, 0, 0.14, 0),
+          );
+        else if (k == "flash" || k == "smoke") {
+          g.add(
+            mm(
+              new C(0.07, 0.07, 0.24, 12),
+              k == "flash" ? 0xdddddd : 0x7f8a78,
+              0,
+              0,
+              0,
+            ),
+            mm(new C(0.04, 0.04, 0.05, 8), 0x999999, 0, 0.15, 0),
+          );
+          if (k == "flash")
+            g.add(mm(new C(0.075, 0.075, 0.05, 12), 0xcc3333, 0, 0, 0));
+        } else if (k == "kit") {
+          part(g, 0.5, 0.35, 0.2, 0xf4f4f4, 0, 0, 0);
+          part(g, 0.3, 0.06, 0.205, 0x2fbf4a, 0, 0, 0);
+          part(g, 0.06, 0.3, 0.205, 0x2fbf4a, 0, 0, 0);
+          g.rotation.y = Math.PI / 2;
+        } else {
+          part(g, 0.4, 0.2, 0.25, 0x55603a, 0, 0, 0);
+          for (let i = 0; i < 5; i++)
+            g.add(
+              mm(
+                new C(0.025, 0.025, 0.14, 8),
+                0xd8b040,
+                -0.14 + i * 0.07,
+                0.17,
+                0,
+              ),
+            );
+          g.rotation.y = 0.9;
+        }
+        return g;
+      }
+      const SHOP = [
+        {
+          t: "w",
+          w: 0,
+          n: "AK-47",
+          p: 2700,
+          d: "Rifle · 30 rounds · full auto",
+          mk: () => gun(0),
+        },
+        {
+          t: "w",
+          w: 3,
+          n: "Sniper",
+          p: 4750,
+          d: "Bolt action · 5 rounds · one-shot headshot",
+          mk: () => gun(3),
+        },
+        {
+          t: "a",
+          w: 1,
+          n: "Pistol ammo",
+          p: 100,
+          amt: 12,
+          d: "+12 rounds",
+          mk: () => mdl("ammo"),
+        },
+        {
+          t: "a",
+          w: 0,
+          n: "AK-47 ammo",
+          p: 250,
+          amt: 30,
+          d: "+30 rounds",
+          mk: () => mdl("ammo"),
+        },
+        {
+          t: "a",
+          w: 3,
+          n: "Sniper ammo",
+          p: 300,
+          amt: 5,
+          d: "+5 rounds",
+          mk: () => mdl("ammo"),
+        },
+        {
+          t: "k",
+          n: "Medkit",
+          p: 400,
+          d: "Heals 50 HP · press H",
+          mk: () => mdl("kit"),
+        },
+        {
+          t: "g",
+          g: 5,
+          n: "Frag grenade",
+          p: 300,
+          d: "Explodes · key 5",
+          mk: () => mdl("frag"),
+        },
+        {
+          t: "g",
+          g: 6,
+          n: "Flashbang",
+          p: 200,
+          d: "Blinds · key 6",
+          mk: () => mdl("flash"),
+        },
+        {
+          t: "g",
+          g: 7,
+          n: "Smoke grenade",
+          p: 300,
+          d: "Blocks sight · key 7",
+          mk: () => mdl("smoke"),
+        },
+      ];
+      SHOP.forEach((it) => (it.img = icon(it.mk())));
+      const CAP = { 5: 1, 6: 2, 7: 1 },
+        GM = {};
+      [
+        [5, "frag"],
+        [6, "flash"],
+        [7, "smoke"],
+      ].forEach(([k, n]) => {
+        const m = mdl(n);
+        m.scale.setScalar(1.8);
+        m.position.set(0.28, -0.28, -0.5);
+        m.visible = false;
+        vr.add(m);
+        GM[k] = m;
+      });
+      function selG(k) {
+        if (gr[k] > 0 && P.alive) {
+          gsel = gsel == k ? 0 : k;
+          tone(520, 0.04, "triangle", 0.1);
+        }
+      }
+      function throwSel() {
+        const k = gsel;
+        gsel = 0;
+        lmb = false;
+        throwG(k);
+        recoil = 0.08;
+      }
+      const CATS = { w: "WEAPONS", a: "AMMO", k: "HEALTH", g: "GRENADES" };
+      function resetInv() {
+        resetAmmo();
+        own = [false, true, true, false];
+        gr = { 5: 0, 6: 0, 7: 0 };
+        kits = 0;
+        P.money = 5000;
+        sel(1);
+      }
+      function renderShop() {
+        const g = $("shopgrid");
+        g.innerHTML = ["w", "a", "k", "g"]
+          .map(
+            (c) =>
+              `<div class="lbl" style="grid-column:1/-1">${CATS[c]}</div>` +
+              SHOP.map((it, i) =>
+                it.t != c
+                  ? ""
+                  : `<div class="card it${it.t == "w" && own[it.w] ? " own" : ""}${it.t == "a" && !own[it.w] ? " dim" : ""}" data-i="${i}"><img src="${it.img}"><b>${it.n}</b><small>${it.t == "w" && own[it.w] ? "OWNED" : it.d}</small><span class="pr">$${it.p}</span></div>`,
+              ).join(""),
+          )
+          .join("");
+        g.querySelectorAll(".it").forEach(
+          (c) => (c.onclick = () => buy(+c.dataset.i)),
+        );
+        $("money").textContent = "$" + (P.money | 0);
+        $("shopt").textContent =
+          "Closes after " + Math.ceil(M.shopT) + "s of play";
+      }
+      function buy(i) {
+        const it = SHOP[i];
+        let msg = "";
+        if (M.shopT <= 0) msg = "Shop closed";
+        else if (P.money < it.p) msg = "Not enough money";
+        else if (it.t == "w") {
+          if (own[it.w]) msg = "Already owned";
+          else {
+            own[it.w] = true;
+            WS[it.w].ammo = WS[it.w].mag;
+            WS[it.w].res = 0;
+            sel(it.w);
+          }
+        } else if (it.t == "a") {
+          const w = WS[it.w];
+          if (!own[it.w]) msg = "Buy the weapon first";
+          else if (w.res >= w.mag * 3) msg = "Ammo full";
+          else w.res += it.amt;
+        } else if (it.t == "k") {
+          if (kits >= 3) msg = "Max 3 medkits";
+          else kits++;
+        } else {
+          if (gr[it.g] >= CAP[it.g]) msg = "Max " + CAP[it.g];
+          else gr[it.g]++;
+        }
+        if (!msg) {
+          P.money -= it.p;
+          tone(880, 0.1, "triangle", 0.18);
+          setTimeout(() => tone(1320, 0.15, "triangle", 0.18), 80);
+        } else tone(200, 0.12, "square", 0.1);
+        $("shopmsg").textContent = msg || "\u00a0";
+        renderShop();
+      }
+      $("shopdone").onclick = () => {
+        shopOpen = false;
+        aud();
+        rend.domElement.requestPointerLock();
+      };
+      addEventListener("keydown", (e) => {
+        if (e.code == "KeyB" && !locked && $("s-shop").style.display == "flex")
+          $("shopdone").click();
+      });
+      function nextW(d) {
+        for (let k = 1; k <= 4; k++) {
+          const i = (cur + d * k + 8) % 4;
+          if (own[i]) {
+            sel(i);
+            return;
+          }
+        }
+      }
+      function useKit() {
+        if (kits > 0 && P.alive && P.hp < hpCap(P)) {
+          kits--;
+          P.hp = Math.min(hpCap(P), P.hp + 50);
+          tone(660, 0.12, "sine", 0.18);
+          setTimeout(() => tone(990, 0.2, "sine", 0.18), 90);
+        }
+      }
+      function throwG(k) {
+        if (!P.alive || gr[k] <= 0) return;
+        gr[k]--;
+        const d = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+        const m = new THREE.Mesh(
+          new THREE.SphereGeometry(0.12, 8, 6),
+          mat({ 5: 0x3a5a2a, 6: 0xe8e8e8, 7: 0x888888 }[k]),
+        );
+        m.position.copy(cam.position).addScaledVector(d, 0.6);
+        scene.add(m);
+        GRS.push({
+          m,
+          k,
+          v: d
+            .clone()
+            .multiplyScalar(16)
+            .add(new THREE.Vector3(0, 3, 0)),
+          t: k == 5 ? 2.2 : k == 6 ? 1.6 : 1.4,
+        });
+        tone(300, 0.08, "triangle", 0.1);
+      }
+      function updG(dt) {
+        P.fl = Math.max(0, (P.fl || 0) - dt * 0.5);
+        for (let i = GRS.length - 1; i >= 0; i--) {
+          const g = GRS[i],
+            p = g.m.position;
+          g.t -= dt;
+          g.v.y -= 22 * dt;
+          const nx = p.x + g.v.x * dt,
+            nz = p.z + g.v.z * dt;
+          if (blocked(nx, p.z, p.y, 0.15)) g.v.x *= -0.5;
+          else p.x = nx;
+          if (blocked(p.x, nz, p.y, 0.15)) g.v.z *= -0.5;
+          else p.z = nz;
+          p.y += g.v.y * dt;
+          const gh = ground(p.x, p.z, p.y);
+          if (p.y < gh + 0.12) {
+            p.y = gh + 0.12;
+            g.v.y *= -0.4;
+            g.v.x *= 0.7;
+            g.v.z *= 0.7;
+            if (Math.abs(g.v.y) < 1) g.v.y = 0;
+          }
+          if (g.t <= 0) {
+            boom(g);
+            scene.remove(g.m);
+            GRS.splice(i, 1);
+          }
+        }
+        for (let i = SMK.length - 1; i >= 0; i--) {
+          const q = SMK[i];
+          q.t -= dt;
+          q.m.material.opacity = Math.min(0.92, q.t / 2);
+          if (q.t <= 0) {
+            scene.remove(q.m);
+            SMK.splice(i, 1);
+          }
+        }
+      }
+      function boom(g) {
+        const p = g.m.position,
+          k = g.k;
+        if (k == 7) {
+          const m = new THREE.Mesh(
+            new THREE.SphereGeometry(3.2, 14, 10),
+            new THREE.MeshBasicMaterial({
+              color: 0xb4b4b4,
+              transparent: true,
+              opacity: 0.92,
+              depthWrite: false,
+              side: THREE.DoubleSide,
+            }),
+          );
+          m.position.set(p.x, p.y + 1.6, p.z);
+          scene.add(m);
+          SMK.push({ m, x: p.x, y: p.y + 1.6, z: p.z, r: 3.2, t: 12 });
+          fx(p, { x: 0, y: 0.3, z: 0 }, 14, 0xcccccc, 2, 0.5, 1.5, 1);
+          snd(0.3, 0.5, 800);
+          return;
+        }
+        const O = { x: p.x, y: p.y + 0.3, z: p.z },
+          see = (x, y, z) => {
+            const dx = x - O.x,
+              dy = y - O.y,
+              dz = z - O.z,
+              L = Math.hypot(dx, dy, dz) || 0.01;
+            return [
+              L,
+              rworld(O, { x: dx / L, y: dy / L, z: dz / L }, L, true) >=
+                L - 0.05,
+            ];
+          };
+        const cp = cam.position,
+          [LP, vP] = see(cp.x, cp.y, cp.z);
+        if (k == 6) {
+          if (LP < 30 && vP) {
+            const f = new THREE.Vector3(0, 0, -1).applyQuaternion(
+                cam.quaternion,
+              ),
+              dd =
+                (f.x * (O.x - cp.x) + f.y * (O.y - cp.y) + f.z * (O.z - cp.z)) /
+                LP;
+            P.fl = Math.max(P.fl || 0, 4 * (1 - LP / 30) * (dd > 0 ? 1 : 0.3));
+          }
+          bots.forEach((b) => {
+            if (b.dead) return;
+            const [L, v] = see(b.x, 1.5, b.z);
+            if (L < 30 && v)
+              b.blind = Math.max(b.blind || 0, 1 + 4 * (1 - L / 30));
+          });
+          fx(p, { x: 0, y: 1, z: 0 }, 20, 0xffffff, 6, 0.1, 0.3);
+          snd(0.6, 0.3, 6000, "highpass");
+          tone(2500, 0.4, "sine", 0.1);
+          return;
+        }
+        bots.forEach((b) => {
+          if (b.dead || !(hostile(P, b) || S.ff)) return;
+          const [L, v] = see(b.x, 1.2, b.z);
+          if (L < 7 && v) hurtBot(b, 130 * (1 - L / 7), P, false);
+        });
+        if (LP < 7 && vP && P.alive) damageP(100 * (1 - LP / 7), P);
+        fx(p, { x: 0, y: 1, z: 0 }, 40, 0xffa030, 10, 0.15, 0.5);
+        fx(p, { x: 0, y: 0.5, z: 0 }, 6, 0x777777, 2, 0.4, 0.9, 1);
+        snd(1, 0.7, 600);
+        tone(55, 0.5, "sine", 0.6, 25);
+      }
+      let mmL = null,
+        mmM = null;
+      function drawMini() {
+        const q = $("mini").getContext("2d"),
+          T = MAP.S + 4,
+          k = 150 / (2 * T);
+        if (mmM !== MAP) {
+          mmM = MAP;
+          mmL = document.createElement("canvas");
+          mmL.width = mmL.height = 150;
+          const l = mmL.getContext("2d");
+          l.fillStyle = "#2a3a22";
+          l.fillRect(0, 0, 150, 150);
+          l.fillStyle = "#b9a070";
+          B.forEach((b) =>
+            l.fillRect(
+              (b.x0 + T) * k,
+              (b.z0 + T) * k,
+              (b.x1 - b.x0) * k,
+              (b.z1 - b.z0) * k,
+            ),
+          );
+        }
+        q.drawImage(mmL, 0, 0);
+        const now = performance.now();
+        bots.forEach((b) => {
+          const en = hostile(P, b),
+            ago = now - (b.sh || -1e9);
+          if (b.dead || (en && ago > 5000)) return;
+          q.globalAlpha = en ? Math.min(1, (5000 - ago) / 1200) : 1;
+          q.fillStyle = M.mode ? "#ffa030" : b.team ? "#4a8cff" : "#e8a33a";
+          q.beginPath();
+          q.arc((b.x + T) * k, (b.z + T) * k, 3, 0, 7);
+          q.fill();
+        });
+        q.globalAlpha = 1;
+        q.save();
+        q.translate((P.x + T) * k, (P.z + T) * k);
+        q.rotate(-P.yaw);
+        q.fillStyle = "#fff";
+        q.beginPath();
+        q.moveTo(0, -6);
+        q.lineTo(4, 4);
+        q.lineTo(-4, 4);
+        q.fill();
+        q.restore();
+      }
+      function hudExtra() {
+        $("inv").innerHTML =
+          `<b>$${P.money | 0}</b> &nbsp; Medkit ${kits} <i>[H]</i> &nbsp; Frag ${gr[5]} <i>[5]</i> &nbsp; Flash ${gr[6]} <i>[6]</i> &nbsp; Smoke ${gr[7]} <i>[7]</i>`;
+        $("hint").textContent =
+          M.on && !M.over && P.alive && M.shopT > 0
+            ? `SHOP OPEN ${Math.ceil(M.shopT)}s \u2013 PRESS B`
+            : "";
+        document
+          .querySelectorAll("#bar span")
+          .forEach((e, j) => (e.style.opacity = own[j] ? 1 : 0.25));
+        $("fb").style.opacity = Math.min(1, P.fl || 0);
+        const spo = specOn();
+        $("spec").textContent = spo
+          ? `SPECTATING ${SP.t ? nm(SP.t) : ""} \u00b7 TAB next player \u00b7 SPACE view: ${["First person", "Third person", "Free camera"][SP.mode]}${SP.mode == 2 ? " \u00b7 WASD + Q/E fly" : ""}`
+          : "";
+        $("msg").style.visibility =
+          spo && !(M.mode == 0 && (M.rb > 0 || M.re > 0))
+            ? "hidden"
+            : "visible";
+        if (spo) $("cross").style.visibility = "hidden";
+        drawMini();
+      }
+
+      function cv(f) {
+        const c = document.createElement("canvas");
+        c.width = 220;
+        c.height = 120;
+        const q = c.getContext("2d");
+        f(q);
+        return c.toDataURL();
+      }
+      function mapImg(m) {
+        return cv((q) => {
+          q.fillStyle = "#17130c";
+          q.fillRect(0, 0, 220, 120);
+          const sz = 112,
+            ox = 54,
+            oy = 4,
+            k = sz / (2 * m.S),
+            X = (x) => ox + (x + m.S) * k,
+            Z = (z) => oy + (z + m.S) * k;
+          q.fillStyle = "#3d6b2f";
+          q.fillRect(ox, oy, sz, sz);
+          m.walls.forEach(([x, z, w, d, h]) => {
+            const hs =
+              w >= 8 && d >= 8 && w <= 24 && d <= 24 && h >= 3 && h <= 5;
+            q.fillStyle = hs ? "#c8a26c" : "#d6b87e";
+            q.fillRect(X(x - w / 2), Z(z - d / 2), w * k, d * k);
+            if (hs) {
+              q.fillStyle = "#a5482f";
+              q.fillRect(
+                X(x - w / 2) + 1,
+                Z(z - d / 2) + 1,
+                w * k - 2,
+                d * k - 2,
+              );
+            }
+          });
+          q.fillStyle = "#8a5a2b";
+          m.crates.forEach(([x, z, w, d]) =>
+            q.fillRect(
+              X(x - w / 2),
+              Z(z - d / 2),
+              Math.max(1.5, w * k),
+              Math.max(1.5, d * k),
+            ),
+          );
+          q.fillStyle = "#3f6ea8";
+          m.doors.forEach(([x, z, w, d]) =>
+            q.fillRect(
+              X(x - w / 2),
+              Z(z - d / 2),
+              Math.max(1.5, w * k),
+              Math.max(1.5, d * k),
+            ),
+          );
+          q.font = "bold 11px Verdana";
+          q.textAlign = "center";
+          q.fillStyle = "#fff";
+          m.labels.forEach(([t, x, z]) => q.fillText(t, X(x), Z(z) + 4));
+          q.strokeStyle = "#5a4a2a";
+          q.strokeRect(ox, oy, sz, sz);
+        });
+      }
+      function fig(q, x, y, c) {
+        q.fillStyle = c;
+        q.fillRect(x, y, 10, 16);
+        q.fillStyle = "#e0b48a";
+        q.fillRect(x + 1, y - 8, 8, 8);
+        q.fillStyle = "#222";
+        q.fillRect(x + 10, y + 4, 8, 3);
+      }
+      const modeImg = [
+        cv((q) => {
+          q.fillStyle = "#17130c";
+          q.fillRect(0, 0, 220, 120);
+          q.fillStyle = "#e8a33a33";
+          q.fillRect(0, 0, 108, 120);
+          q.fillStyle = "#4a8cff33";
+          q.fillRect(112, 0, 108, 120);
+          [
+            [20, 30],
+            [50, 60],
+            [30, 90],
+            [75, 40],
+            [80, 85],
+          ].forEach(([x, y]) => fig(q, x, y, "#e8a33a"));
+          [
+            [190, 30],
+            [160, 60],
+            [180, 90],
+            [135, 40],
+            [130, 85],
+          ].forEach(([x, y]) => fig(q, x, y, "#4a8cff"));
+          q.fillStyle = "#fff";
+          q.textAlign = "center";
+          q.font = "bold 24px Impact,Arial";
+          q.fillText("VS", 110, 66);
+          q.font = "bold 10px Verdana";
+          q.fillText("7 ROUNDS", 110, 110);
+        }),
+        cv((q) => {
+          q.fillStyle = "#1c0f0a";
+          q.fillRect(0, 0, 220, 120);
+          const P8 = [
+            [20, 25],
+            [90, 15],
+            [170, 25],
+            [190, 70],
+            [150, 100],
+            [80, 95],
+            [25, 80],
+            [60, 55],
+          ];
+          q.strokeStyle = "#e24b3a88";
+          q.lineWidth = 1;
+          P8.forEach(([x, y]) => {
+            q.beginPath();
+            q.moveTo(x + 5, y + 8);
+            q.lineTo(110, 60);
+            q.stroke();
+          });
+          P8.forEach(([x, y]) => fig(q, x, y, "#d08a1e"));
+          q.strokeStyle = "#e24b3a";
+          q.lineWidth = 2;
+          q.beginPath();
+          q.arc(110, 60, 12, 0, 7);
+          q.moveTo(110, 42);
+          q.lineTo(110, 78);
+          q.moveTo(92, 60);
+          q.lineTo(128, 60);
+          q.stroke();
+          q.fillStyle = "#fff";
+          q.textAlign = "center";
+          q.font = "bold 10px Verdana";
+          q.fillText("FREE-FOR-ALL \u00b7 KILLS HEAL", 110, 114);
+        }),
+      ];
+      function sideImg(c, t) {
+        const g = mkBot();
+        g.sh.forEach((m) => m.material.color.setHex(c));
+        g.guns.forEach((w, i) => (w.visible = i == 0));
+        if (t) {
+          const hd = g.up.children.find(
+            (m) =>
+              m.material &&
+              m.material.color &&
+              m.material.color.getHex() == 0xe0b48a,
+          );
+          if (hd) hd.material.color.setHex(0x222222);
+        }
+        g.rotation.y = -1;
+        return icon(g, 3.6);
+      }
+      function setImg(id, im) {
+        document
+          .querySelectorAll("#" + id + " .card")
+          .forEach((c, i) =>
+            c.insertAdjacentHTML("afterbegin", `<img src="${im[i]}">`),
+          );
+      }
+      setImg("maps", MAPS.map(mapImg));
+      setImg("modes", modeImg);
+      setImg("sides", [sideImg(0x8a7a4a, 1), sideImg(0x2a4a8a, 0)]);
       /* ---------- INPUT ---------- */
       addEventListener("keydown", (e) => {
         K[e.code] = true;
@@ -2376,6 +3693,16 @@
         if (e.code == "Digit3") sel(2);
         if (e.code == "Digit4") sel(3);
         if (e.code == "KeyR") reload();
+        if (e.code == "Space" && !e.repeat && specOn())
+          SP.mode = (SP.mode + 1) % 3;
+        if (e.code == "Digit5") selG(5);
+        if (e.code == "Digit6") selG(6);
+        if (e.code == "Digit7") selG(7);
+        if (e.code == "KeyH") useKit();
+        if (e.code == "KeyB" && M.shopT > 0 && M.on && !M.over && P.alive) {
+          shopOpen = true;
+          document.exitPointerLock();
+        }
       });
       addEventListener("keyup", (e) => (K[e.code] = false));
       addEventListener("mousedown", (e) => {
@@ -2383,7 +3710,8 @@
         aud();
         if (e.button == 0) {
           lmb = true;
-          if (cur != 0) fire();
+          if (gsel) throwSel();
+          else if (cur != 0) fire();
         }
         if (e.button == 2) rmb = true;
       });
@@ -2393,7 +3721,7 @@
       });
       addEventListener("contextmenu", (e) => e.preventDefault());
       addEventListener("wheel", (e) => {
-        if (locked) sel((cur + (e.deltaY > 0 ? 1 : 3)) % 4);
+        if (locked) nextW(e.deltaY > 0 ? 1 : -1);
       });
       addEventListener("mousemove", (e) => {
         if (!locked) return;
@@ -2404,6 +3732,7 @@
 
       let selMap = null,
         selMode = null,
+        selSide = null,
         frm = "main";
       addEventListener("pointerdown", () => {
         aud();
@@ -2436,11 +3765,17 @@
       function scr(n) {
         $("menu").className = n == "pause" ? "m-pause" : "m-land";
         show(n);
-        startMusic();
+        if (n == "pause") {
+          $("p-side").style.display = M.mode ? "none" : "";
+          $("p-side").textContent =
+            "JOIN " + (P.team ? "TERRORISTS" : "SPECIAL FORCES");
+        }
+        if (n == "shop") renderShop();
+        else startMusic();
       }
       function opn(n) {
         if (n == "start") {
-          selMap = selMode = null;
+          selMap = selMode = selSide = null;
           document
             .querySelectorAll(".card")
             .forEach((c) => c.classList.remove("sel"));
@@ -2454,7 +3789,7 @@
         scr("main");
       }
       function applySet() {
-        setBots(S.na, S.nb);
+        setBots(S.nt, S.ns);
         if (S.diff != diff) {
           diff = S.diff;
           bots.forEach(spawnBot);
@@ -2476,6 +3811,12 @@
       $("p-set").onclick = () => opn("set");
       $("p-new").onclick = () => opn("start");
       $("p-main").onclick = toMain;
+      $("p-side").onclick = () => {
+        changeSide();
+        aud();
+        stopMusic();
+        rend.domElement.requestPointerLock();
+      };
       $("e-again").onclick = () => {
         frm = "main";
         opn("start");
@@ -2490,6 +3831,7 @@
               );
               c.classList.add("sel");
               if (g.id == "maps") selMap = +c.dataset.v;
+              else if (g.id == "sides") selSide = +c.dataset.v;
               else selMode = +c.dataset.v;
             }),
         ),
@@ -2526,7 +3868,7 @@
         if (!locked) {
           lmb = rmb = false;
           showTab(false);
-          if (M.on && !M.over) scr("pause");
+          if (M.on && !M.over) scr(shopOpen ? "shop" : "pause");
           else startMusic();
         }
       });
@@ -2595,14 +3937,16 @@
                 w.res -= k;
               }
             }
-            if (cur == 0 && lmb && spin >= 1) fire();
+            if (cur == 0 && lmb && spin >= 1 && !gsel) fire();
             if (cur != 2 && w.ammo <= 0 && w.res > 0 && !rl) reload();
           } else {
+            P.dd = (P.dd || 0) + dt;
             P.rt -= dt;
-            if (P.rt <= 0) respawn();
+            if (P.rt <= 0 && M.mode) respawn();
           }
-          bots.forEach((b) => updBot(b, dt));
+          if (!(M.mode == 0 && M.rb > 0)) bots.forEach((b) => updBot(b, dt));
           tick(dt);
+          updG(dt);
         }
         const tf = cur == 0 ? 55 : cur == 1 ? 58 : cur == 3 ? 12 : 70;
         cam.fov += ((aim > 0.01 ? tf : 75) - cam.fov) * Math.min(1, dt * 12);
@@ -2614,27 +3958,46 @@
               ? EYE -
                 0.5 * (P.ch || 0) +
                 Math.abs(Math.sin(bobT * 0.5)) * 0.04 * mvA
-              : 0.4),
+              : EYE - 1.3 * bnc((P.dd || 0) * 1.8)),
           P.z,
         );
-        cam.rotation.set(P.pitch, P.yaw, P.alive ? 0 : 0.9);
+        cam.rotation.set(
+          P.pitch + (P.alive ? 0 : 0.45 * Math.min(1, (P.dd || 0) * 2)),
+          P.yaw + (P.alive ? 0 : 0.3 * Math.min(1, (P.dd || 0) * 2)),
+          P.alive
+            ? Math.sin(bobT * 0.5) * 0.012 * mvA
+            : 1.1 * Math.min(1, (P.dd || 0) * 2),
+        );
+        specCam(dt);
         recoil = Math.max(0, recoil - dt * 0.4);
         swing = Math.max(0, swing - dt * 4);
         fl = Math.max(0, fl - dt);
         const rp = rl > 0 && WS[cur].rl ? 1 - rl / WS[cur].rl : 0,
           rs = Math.sin(rp * Math.PI),
           bb = (1 - aim * 0.7) * mvA;
+        const e = rp < 0.2 ? rp / 0.2 : rp > 0.8 ? (1 - rp) / 0.2 : 1,
+          pull =
+            rp > 0.75 && rp < 0.92
+              ? 0.12 * Math.sin(((rp - 0.75) / 0.17) * Math.PI)
+              : 0,
+          sw = Math.sin(bobT * 0.5);
         vr.position.set(
-          -aim * 0.24 + Math.cos(bobT * 0.5) * 0.012 * bb,
-          aim * 0.05 - Math.abs(Math.sin(bobT * 0.5)) * 0.03 * bb - rs * 0.14,
-          recoil * 2,
+          -aim * 0.24 + Math.cos(bobT * 0.5) * 0.012 * bb - e * 0.1,
+          aim * 0.05 - Math.abs(sw) * 0.03 * bb - e * 0.12,
+          recoil * 2 + pull,
         );
-        vr.rotation.set(-rs * 0.8 + recoil * 2.5, 0, rs * 0.3);
+        vr.rotation.set(
+          -e * 0.7 + recoil * 2.5 + Math.abs(sw) * 0.02 * bb,
+          e * 0.35 + Math.cos(bobT * 0.5) * 0.03 * bb,
+          e * 0.5 + sw * 0.03 * bb,
+        );
         akMag.position.y =
           -0.14 -
-          (rp > 0.2 && rp < 0.7
-            ? 0.25 * Math.sin(((rp - 0.2) / 0.5) * Math.PI)
-            : 0);
+          (rp > 0.2 && rp < 0.5
+            ? (0.3 * (rp - 0.2)) / 0.3
+            : rp >= 0.5 && rp < 0.7
+              ? 0.3 * (1 - (rp - 0.5) / 0.2)
+              : 0);
         mf.visible = fl > 0;
         mf.scale.setScalar(1 + R() * 1.5);
         mf.rotation.z = R() * 6;
@@ -2642,7 +4005,9 @@
         fll.intensity = fl > 0 ? 3 : 0;
         const sc = cur == 3 && aim > 0.6;
         $("scope").style.display = sc ? "block" : "none";
-        vr.visible = !sc;
+        vr.visible = !sc && P.alive;
+        vm.forEach((v, j) => (v.visible = j == cur && !gsel));
+        for (const k in GM) GM[k].visible = gsel == k;
         $("cross").style.visibility = sc ? "hidden" : "visible";
         barrels.rotation.z += spin * dt * 30;
         vm[2].rotation.x = 0.3 - swing * 1.3;
@@ -2675,9 +4040,11 @@
         const w = WS[cur];
         $("hp").textContent = "\u2764 " + Math.ceil(P.hp);
         $("hp").style.color = P.hp < 30 ? "#e24b3a" : "";
-        $("wp").innerHTML =
-          `<small>${w.n}${rl > 0 ? " \u2013 RELOADING" : spin > 0 && spin < 1 ? " \u2013 SPINNING UP" : ""}</small>${cur == 2 ? "\u221E" : w.ammo + " / " + w.res}`;
+        $("wp").innerHTML = gsel
+          ? `<small>${{ 5: "FRAG GRENADE", 6: "FLASHBANG", 7: "SMOKE GRENADE" }[gsel]} \u2013 CLICK TO THROW</small>${gr[gsel]}`
+          : `<small>${w.n}${rl > 0 ? " \u2013 RELOADING" : spin > 0 && spin < 1 ? " \u2013 SPINNING UP" : ""}</small>${cur == 2 ? "\u221E" : w.ammo + " / " + w.res}`;
         hudRender();
+        hudExtra();
         rend.render(scene, cam);
       }
       requestAnimationFrame(loop);
