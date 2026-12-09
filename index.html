@@ -1,241 +1,40 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Cube Strike</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%AB%3C/text%3E%3C/svg%3E"
-    />
-    <meta
-      name="description"
-      content="Cube Strike - a CS-style cube shooter that runs in your browser."
-    />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <link rel="stylesheet" href="css/style.css" />
-  </head>
-  <body class="paused">
-    <div id="hp" class="h"></div>
-    <div id="wp" class="h"></div>
-    <div id="score" class="h"></div>
-    <div id="feed" class="h"></div>
-    <div id="bar" class="h"></div>
-    <div id="cross" class="h">+</div>
-    <div id="flash"></div>
-    <div id="scope"></div>
-    <div id="tab"></div>
-    <canvas id="mini" class="h" width="150" height="150"></canvas>
-    <div id="inv" class="h"></div>
-    <div id="hint" class="h"></div>
-    <div id="spec" class="h"></div>
-    <div id="fb"></div>
-    <div id="msg" class="h"></div>
-    <div id="menu" class="m-land">
-      <div class="scr" id="s-main" style="display: flex">
-        <h1 class="ttl">CUBE STRIKE</h1>
-        <div class="sub">Dust-style arena shooter</div>
-        <div class="col">
-          <button class="big" id="m-start">START</button
-          ><button class="big sec" id="m-set">SETTINGS</button
-          ><button class="big sec" id="m-multi">MULTIPLAYER</button>
-        </div>
-      </div>
-      <div class="scr" id="s-multi">
-        <h1 class="ttl sm">MULTIPLAYER</h1>
-        <div class="sub">Coming soon!</div>
-        <button class="big sec back">BACK TO MAIN MENU</button>
-      </div>
-      <div class="scr" id="s-start">
-        <h1 class="ttl sm">SELECT MATCH</h1>
-        <div class="lbl">MAP</div>
-        <div class="cards" id="maps">
-          <div class="card" data-v="0">
-            <b>Dust</b><small>Small &middot; close combat</small>
-          </div>
-          <div class="card" data-v="1">
-            <b>Desert</b><small>Large &middot; long range</small>
-          </div>
-          <div class="card" data-v="2">
-            <b>Dust II</b
-            ><small>Large &middot; corridors, two bomb sites</small>
-          </div>
-        </div>
-        <div class="two">
-          <div class="grp">
-            <div class="lbl">GAME MODE</div>
-            <div class="cards" id="modes">
-              <div class="card" data-v="0">
-                <b>Team fight</b
-                ><small>7 rounds &middot; last team standing</small>
-              </div>
-              <div class="card" data-v="1">
-                <b>Deadly fight</b
-                ><small>120 s &middot; free-for-all &middot; kills heal</small>
-              </div>
-            </div>
-          </div>
-          <div class="grp">
-            <div class="lbl">SIDE</div>
-            <div class="cards" id="sides">
-              <div class="card" data-v="0">
-                <b>Terrorists</b><small>Spawn south</small>
-              </div>
-              <div class="card" data-v="1">
-                <b>Special Forces</b><small>Spawn north</small>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="lbl">
-          Nothing selected = Team fight on Dust as Terrorists
-        </div>
-        <div class="btns">
-          <button class="big" id="b-go">START GAME</button
-          ><button class="big sec back">BACK</button>
-        </div>
-      </div>
-      <div class="scr" id="s-set">
-        <h1 class="ttl sm">SETTINGS</h1>
-        <div class="set">
-          <h4>PLAYER</h4>
-          <label
-            >Name
-            <input
-              type="text"
-              data-k="name"
-              maxlength="14"
-              value="You"
-              style="width: 120px"
-          /></label>
-          <label
-            >Mouse sensitivity
-            <span
-              ><b id="v-sens">100</b>%
-              <input
-                type="range"
-                data-k="sens"
-                min="30"
-                max="250"
-                value="100" /></span
-          ></label>
-          <h4>AUDIO &amp; GAMEPLAY</h4>
-          <label
-            >Volume
-            <span
-              ><b id="v-vol">80</b>%
-              <input
-                type="range"
-                data-k="vol"
-                min="0"
-                max="100"
-                value="80" /></span
-          ></label>
-          <label>Auto aim <input type="checkbox" data-k="aa" /></label>
-          <label>Damage allies <input type="checkbox" data-k="ff" /></label
-          ><span></span>
-          <h4>BOTS (applied on resume / new match)</h4>
-          <label
-            >Terrorist bots
-            <span
-              ><b id="v-nt">4</b>
-              <input
-                type="range"
-                data-k="nt"
-                min="0"
-                max="20"
-                value="4" /></span
-          ></label>
-          <label
-            >Special Forces bots
-            <span
-              ><b id="v-ns">4</b>
-              <input
-                type="range"
-                data-k="ns"
-                min="0"
-                max="20"
-                value="4" /></span
-          ></label>
-          <label
-            >Difficulty
-            <select data-k="diff">
-              <option value="0">Easy</option>
-              <option value="1" selected>Medium</option>
-              <option value="2">Hard</option>
-            </select></label
-          ><span></span>
-          <h4>WEAPONS BOTS MAY USE</h4>
-          <label>AK-47 <input type="checkbox" data-w="0" checked /></label
-          ><label>Pistol <input type="checkbox" data-w="1" checked /></label>
-          <label>Knife <input type="checkbox" data-w="2" checked /></label
-          ><label>Sniper <input type="checkbox" data-w="3" checked /></label>
-        </div>
-        <button class="big sec back">BACK</button>
-      </div>
-      <div class="scr" id="s-shop">
-        <h1 class="ttl sm">SHOP</h1>
-        <div class="sub">
-          <span id="money"></span> &middot; <span id="shopt"></span>
-        </div>
-        <div id="shopgrid"></div>
-        <div id="shopmsg" class="lbl">&nbsp;</div>
-        <button class="big" id="shopdone">DONE &mdash; PLAY</button>
-      </div>
-      <div class="scr" id="s-pause">
-        <h1 class="ttl">PAUSED</h1>
-        <div class="sub">Match in progress</div>
-        <div class="col">
-          <button class="big" id="p-res">RESUME</button
-          ><button class="big sec" id="p-set">SETTINGS</button
-          ><button class="big sec" id="p-new">NEW MATCH</button
-          ><button class="big sec" id="p-side">CHANGE SIDE</button
-          ><button class="big sec" id="p-main">MAIN MENU</button>
-        </div>
-      </div>
-      <div class="scr" id="s-end">
-        <h1 class="ttl" id="ttl2"></h1>
-        <div class="sub" id="res2"></div>
-        <div id="endb"></div>
-        <div class="col">
-          <button class="big" id="e-again">PLAY AGAIN</button
-          ><button class="big sec" id="e-main">MAIN MENU</button>
-        </div>
-      </div>
-      <div
-        id="hb"
-        style="
-          position: absolute;
-          bottom: 12px;
-          left: 0;
-          right: 0;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 6px;
-          padding: 0 12px;
-        "
-      >
-        <div class="help">
-          <span><kbd>W A S D</kbd>move</span><span><kbd>Mouse</kbd>look</span
-          ><span><kbd>LMB</kbd>shoot</span><span><kbd>RMB</kbd>aim</span
-          ><span><kbd>Space</kbd>jump</span><span><kbd>Shift</kbd>crouch</span
-          ><span><kbd>1-4</kbd>AK-47 / pistol / knife / sniper</span
-          ><span><kbd>Wheel</kbd>switch</span><span><kbd>R</kbd>reload</span
-          ><span><kbd>Tab</kbd>scoreboard</span><span><kbd>B</kbd>shop</span
-          ><span><kbd>5 6 7</kbd>grenades (click to throw)</span
-          ><span><kbd>H</kbd>medkit</span><span><kbd>Esc</kbd>pause</span>
-        </div>
-        <div class="tip">
-          Headshots deal double damage &middot; Deadly fight: everyone is an
-          enemy and kills heal you &middot; open the shop (B) in the first 15
-          seconds
-        </div>
-      </div>
-    </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="js/game.js"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cube Strike</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%AB%3C/text%3E%3C/svg%3E"><meta name="description" content="Cube Strike - a CS-style cube shooter that runs in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css"></head><body class="paused">
+<div id="hp" class="h"></div><div id="wp" class="h"></div><div id="score" class="h"></div><div id="feed" class="h"></div>
+<div id="bar" class="h"></div><div id="cross" class="h">+</div><div id="flash"></div><div id="scope"></div><div id="tab"></div><canvas id="mini" class="h" width="150" height="150"></canvas><div id="inv" class="h"></div><div id="hint" class="h"></div><div id="spec" class="h"></div><div id="fb"></div><div id="msg" class="h"></div>
+<div id="menu" class="m-land">
+<div class="scr" id="s-main" style="display:flex"><h1 class="ttl">CUBE STRIKE</h1><div class="sub">Dust-style arena shooter</div>
+ <div class="col"><button class="big" id="m-start">START</button><button class="big sec" id="m-set">SETTINGS</button><button class="big sec" id="m-multi">MULTIPLAYER</button></div></div>
+<div class="scr" id="s-multi"><h1 class="ttl sm">MULTIPLAYER</h1><div class="sub">Coming soon!</div><button class="big sec back">BACK TO MAIN MENU</button></div>
+<div class="scr" id="s-start"><h1 class="ttl sm">SELECT MATCH</h1>
+ <div class="lbl">MAP</div><div class="cards" id="maps"><div class="card" data-v="0"><b>Dust</b><small>Small &middot; close combat</small></div><div class="card" data-v="1"><b>Desert</b><small>Large &middot; long range</small></div><div class="card" data-v="2"><b>Dust II</b><small>Large &middot; corridors, two bomb sites</small></div></div>
+ <div class="two"><div class="grp"><div class="lbl">GAME MODE</div><div class="cards" id="modes"><div class="card" data-v="0"><b>Team fight</b><small>7 rounds &middot; last team standing</small></div><div class="card" data-v="1"><b>Deadly fight</b><small>120 s &middot; free-for-all &middot; kills heal</small></div></div>
+ </div><div class="grp"><div class="lbl">SIDE</div><div class="cards" id="sides"><div class="card" data-v="0"><b>Terrorists</b><small>Spawn south</small></div><div class="card" data-v="1"><b>Special Forces</b><small>Spawn north</small></div></div>
+ </div></div><div class="lbl">Nothing selected = Team fight on Dust as Terrorists</div>
+ <div class="btns"><button class="big" id="b-go">START GAME</button><button class="big sec back">BACK</button></div></div>
+<div class="scr" id="s-set"><h1 class="ttl sm">SETTINGS</h1><div class="set">
+ <h4>PLAYER</h4>
+ <label>Name <input type="text" data-k="name" maxlength="14" value="You" style="width:120px"></label>
+ <label>Mouse sensitivity <span><b id="v-sens">100</b>% <input type="range" data-k="sens" min="30" max="250" value="100"></span></label>
+ <h4>AUDIO &amp; GAMEPLAY</h4>
+ <label>Volume <span><b id="v-vol">80</b>% <input type="range" data-k="vol" min="0" max="100" value="80"></span></label>
+ <label>Auto aim <input type="checkbox" data-k="aa"></label>
+ <label>Damage allies <input type="checkbox" data-k="ff"></label><span></span>
+ <h4>BOTS (applied on resume / new match)</h4>
+ <label>Terrorist bots <span><b id="v-nt">4</b> <input type="range" data-k="nt" min="0" max="20" value="4"></span></label>
+ <label>Special Forces bots <span><b id="v-ns">4</b> <input type="range" data-k="ns" min="0" max="20" value="4"></span></label>
+ <label>Difficulty <select data-k="diff"><option value="0">Easy</option><option value="1" selected>Medium</option><option value="2">Hard</option></select></label><span></span>
+ <h4>WEAPONS BOTS MAY USE</h4>
+ <label>AK-47 <input type="checkbox" data-w="0" checked></label><label>Pistol <input type="checkbox" data-w="1" checked></label>
+ <label>Knife <input type="checkbox" data-w="2" checked></label><label>Sniper <input type="checkbox" data-w="3" checked></label>
+ </div><button class="big sec back">BACK</button></div>
+<div class="scr" id="s-shop"><h1 class="ttl sm">SHOP</h1><div class="sub"><span id="money"></span> &middot; <span id="shopt"></span></div><div id="shopgrid"></div><div id="shopmsg" class="lbl">&nbsp;</div><button class="big" id="shopdone">DONE &mdash; PLAY</button></div>
+<div class="scr" id="s-pause"><h1 class="ttl">PAUSED</h1><div class="sub">Match in progress</div><div class="col"><button class="big" id="p-res">RESUME</button><button class="big sec" id="p-set">SETTINGS</button><button class="big sec" id="p-new">NEW MATCH</button><button class="big sec" id="p-side">CHANGE SIDE</button><button class="big sec" id="p-main">MAIN MENU</button></div></div>
+<div class="scr" id="s-end"><h1 class="ttl" id="ttl2"></h1><div class="sub" id="res2"></div><div id="endb"></div><div class="col"><button class="big" id="e-again">PLAY AGAIN</button><button class="big sec" id="e-main">MAIN MENU</button></div></div>
+<div id="hb" style="position:absolute;bottom:12px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 12px">
+<div class="help"><span><kbd>W A S D</kbd>move</span><span><kbd>Mouse</kbd>look</span><span><kbd>LMB</kbd>shoot</span><span><kbd>RMB</kbd>aim</span><span><kbd>Space</kbd>jump</span><span><kbd>Shift</kbd>crouch</span><span><kbd>1-4</kbd>AK-47 / pistol / knife / sniper</span><span><kbd>Wheel</kbd>switch</span><span><kbd>R</kbd>reload</span><span><kbd>Tab</kbd>scoreboard</span><span><kbd>B</kbd>shop</span><span><kbd>5 6 7</kbd>grenades (click to throw)</span><span><kbd>H</kbd>medkit</span><span><kbd>Esc</kbd>pause</span></div>
+<div class="tip">Headshots deal double damage &middot; Deadly fight: everyone is an enemy and kills heal you &middot; open the shop (B) in the first 15 seconds</div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/game.js"></script></body></html>
