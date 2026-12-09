@@ -15,6 +15,8 @@ Three.js (r128) is loaded from cdnjs in `index.html`, so an internet connection 
 - Terrorists vs Special Forces, side selection and side change
 - Start with pistol + knife; 15-second buy shop (AK-47, sniper, ammo, medkits, frag/flash/smoke grenades)
 - Minimap, Tab scoreboard, spectator mode (first person, third person, free camera)
+- Loot: dead players and bots drop their weapons, grenades and medkits around the body; walk over them to pick up. Ammo stays on the body and is collected automatically if you own the matching weapon. Bots loot, heal and throw grenades too
+- Spectator side option: watch the match without playing
 - Bots with names, teams, crouching, weapon switching and pathfinding
 - Settings (volume, auto aim, friendly fire, bot weapons, name, bot counts)
 - Procedural music and sound effects (no audio files)
