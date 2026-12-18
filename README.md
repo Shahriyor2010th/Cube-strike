@@ -1,35 +1,35 @@
-# Cube Strike
+# Cube Strike (React + TypeScript)
 
-A CS-style cube shooter that runs entirely in the browser (Three.js, no build step).
+A CS-style cube shooter, ported from a single HTML file to a Vite + React + TSX project.
+Layout, graphics, gameplay and all 3D models are unchanged.
 
-## Project structure
+## Run
+
+```bash
+npm install
+npm run dev        # development server
+npm run build      # production build -> dist/
+npm run preview    # serve the production build
+npm run typecheck  # optional: tsc --noEmit
 ```
-index.html      page markup (menus, HUD containers)
-css/style.css   all styles
-js/game.js      all game code (maps, bots, weapons, shop, menus, audio)
+
+## Structure
+
 ```
-Three.js (r128) is loaded from cdnjs in `index.html`, so an internet connection is required.
-
-## Features
-- Three maps (Dust small, Desert large, Dust II corridors), Team fight (7 rounds) and Deadly fight modes
-- Terrorists vs Special Forces, side selection and side change
-- Start with pistol + knife; 15-second buy shop (AK-47, sniper, ammo, medkits, frag/flash/smoke grenades)
-- Minimap, Tab scoreboard, spectator mode (first person, third person, free camera)
-- Loot: dead players and bots drop their weapons, grenades and medkits around the body; walk over them to pick up. Ammo stays on the body and is collected automatically if you own the matching weapon. Bots loot, heal and throw grenades too
-- Spectator side option: watch the match without playing
-- Bots with names, teams, crouching, weapon switching and pathfinding
-- Settings (volume, auto aim, friendly fire, bot weapons, name, bot counts)
-- Procedural music and sound effects (no audio files)
-
-## Controls
-`WASD` move · `Mouse` look · `LMB` shoot / throw · `RMB` aim · `Space` jump · `Shift` crouch · `1-4` weapons · `5-7` grenades · `H` medkit · `B` shop · `R` reload · `Tab` scoreboard · `Esc` pause
-
-## Run locally
-Serve the folder (the browser needs HTTP for some features):
+index.html              page shell (title, favicon, <body class="paused">)
+src/main.tsx            React entry point
+src/App.tsx             HUD, menus and overlays as JSX; loads the engine once the DOM exists
+src/styles/game.css     all original CSS, untouched
+src/game/engine.ts      the game (Three.js scene, bots, weapons, shop, audio, input, loop)
+src/game/models/        baked 3D models: soldier, ak47, p320, awm
 ```
-python3 -m http.server
-```
-then open http://localhost:8000
 
-## Deploy
-Any static host works: GitHub Pages, Cloudflare Pages, Netlify or Vercel. Publish the repository root.
+The engine drives the HUD imperatively (by element id), as in the original, so `App`
+holds no React state and renders once. `three` is pinned to `0.128.0`, the same
+version the original page loaded from the CDN.
+
+## Credits (CC BY 4.0)
+
+- "U.S. Soldier" by samkoque
+- "Minecraft AK-47" and "(Minecraft) Sig P320" by jape-_- (Jasu Pellonpaa)
+- "Minecraft - AWM" by FinnishMan
