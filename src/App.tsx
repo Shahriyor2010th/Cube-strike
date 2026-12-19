@@ -20,7 +20,6 @@ export default function App() {
       <div id="wp" className="h"></div>
       <div id="score" className="h"></div>
       <div id="feed" className="h"></div>
-      <div id="bar" className="h"></div>
       <div id="cross" className="h">+</div>
       <div id="flash"></div>
       <div id="scope"></div>
@@ -148,6 +147,24 @@ export default function App() {
             <h4>WEAPONS BOTS MAY USE</h4>
             <label>AK-47 <input type="checkbox" data-w="0" defaultChecked /></label><label>Pistol <input type="checkbox" data-w="1" defaultChecked /></label>
             <label>Knife <input type="checkbox" data-w="2" defaultChecked /></label><label>Sniper <input type="checkbox" data-w="3" defaultChecked /></label>
+            <label>Shotgun <input type="checkbox" data-w="4" defaultChecked /></label>
+            <h4>GUIDE &amp; INFO</h4>
+            <div className="guide">
+              <div className="help">
+                <span><kbd>W A S D</kbd>move</span><span><kbd>Mouse</kbd>look</span><span><kbd>LMB</kbd>shoot</span><span><kbd>RMB</kbd>aim</span><span><kbd>Space</kbd>jump</span><span><kbd>Shift</kbd>crouch</span><span><kbd>1</kbd>main weapon</span><span><kbd>2</kbd>pistol</span><span><kbd>3</kbd>knife</span><span><kbd>5 6 7</kbd>grenades (click to throw)</span><span><kbd>Wheel</kbd>switch</span><span><kbd>R</kbd>reload</span><span><kbd>Q</kbd>last weapon</span><span><kbd>G</kbd>drop weapon</span><span><kbd>H</kbd>medkit</span><span><kbd>B</kbd>shop</span><span><kbd>Tab</kbd>scoreboard</span><span><kbd>Esc</kbd>pause</span>
+              </div>
+              <div className="tip">
+                You carry one main weapon (AK-47, shotgun or sniper) &mdash; buying
+                another one drops the old one on the ground (G drops the one in hand) &middot; headshots deal
+                double damage &middot; Deadly fight: everyone is an enemy and kills
+                heal you &middot; open the shop (B) in the first 15 seconds &middot;
+                walk over dropped weapons, grenades and medkits to take them; ammo is
+                collected automatically next to a body
+              </div>
+              <div className="tip">
+                Weapon models: &ldquo;Minecraft AK-47&rdquo; and &ldquo;(Minecraft) Sig P320&rdquo; by jape-_-, &ldquo;Minecraft - AWM&rdquo; by FinnishMan, &ldquo;Shotgun winchester&rdquo; by Mikmi, &ldquo;U.S. Soldier&rdquo; by samkoque (terrorist look is a recolored adaptation) &middot; CC BY 4.0
+              </div>
+            </div>
           </div>
           <button className="big sec back">BACK</button>
         </div>
@@ -174,29 +191,6 @@ export default function App() {
           <div className="col">
             <button className="big" id="e-again">PLAY AGAIN</button><button className="big sec" id="e-main">MAIN MENU</button>
           </div>
-        </div>
-        <div
-          id="hb"
-          style={{
-            position: "absolute",
-            bottom: 12,
-            left: 0,
-            right: 0,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 6,
-            padding: "0 12px",
-          }}>
-          <div className="help">
-            <span><kbd>W A S D</kbd>move</span><span><kbd>Mouse</kbd>look</span><span><kbd>LMB</kbd>shoot</span><span><kbd>RMB</kbd>aim</span><span><kbd>Space</kbd>jump</span><span><kbd>Shift</kbd>crouch</span><span><kbd>1-4</kbd>AK-47 / pistol / knife / sniper</span><span><kbd>Wheel</kbd>switch</span><span><kbd>R</kbd>reload</span><span><kbd>Tab</kbd>scoreboard</span><span><kbd>B</kbd>shop</span><span><kbd>5 6 7</kbd>grenades (click to throw)</span><span><kbd>H</kbd>medkit</span><span><kbd>Esc</kbd>pause</span>
-          </div>
-          <div className="tip">
-            Headshots deal double damage &middot; Deadly fight: everyone is an
-            enemy and kills heal you &middot; open the shop (B) in the first 15
-            seconds &middot; walk over dropped weapons, grenades and medkits to
-            take them; ammo is collected automatically next to a body
-          <br />Weapon models: &ldquo;Minecraft AK-47&rdquo; and &ldquo;(Minecraft) Sig P320&rdquo; by jape-_-, &ldquo;Minecraft - AWM&rdquo; by FinnishMan, &ldquo;U.S. Soldier&rdquo; by samkoque (terrorist look is a recolored adaptation) &middot; CC BY 4.0</div>
         </div>
       </div>
     </>

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { AKM } from "./models/ak47";
 import { AWM } from "./models/awm";
 import { P320 } from "./models/p320";
+import { SHOTGUN } from "./models/shotgun";
 import { SOLD } from "./models/soldier";
 
 const $ = (id: string): any => document.getElementById(id),
@@ -17,10 +18,10 @@ const S = {
   ns: 4,
   side: 0,
   diff: 1,
-  bw: [true, true, true, true],
+  bw: [true, true, true, true, true],
 };
 function aw(i) {
-  return S.bw[i] ? i : [0, 1, 3, 2].find((j) => S.bw[j]);
+  return S.bw[i] ? i : [0, 1, 4, 3, 2].find((j) => S.bw[j]);
 }
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ec8e6);
@@ -934,6 +935,14 @@ function wsnd(w, v) {
     tone(260, 0.06, "square", 0.08 * v, 90);
   } else if (w == 2) {
     snd(0.18 * v, 0.18, 2200, "bandpass");
+  } else if (w == 4) {
+    snd(0.8 * v, 0.28, 1500);
+    snd(0.4 * v, 0.55, 380);
+    tone(95, 0.3, "square", 0.3 * v, 38);
+    setTimeout(() => {
+      tone(180, 0.05, "square", 0.1 * v, 120);
+      snd(0.12 * v, 0.06, 1800, "bandpass");
+    }, 380);
   } else {
     snd(0.9 * v, 0.5, 1000);
     snd(0.3 * v, 1, 300);
@@ -1117,7 +1126,7 @@ function stopMusic() {
   setTimeout(() => m.g.disconnect(), 700);
 }
 const TR = [];
-/* weapon models (AK-47, SIG P320, AWM): CC BY 4.0, baked into ./models/ak47.ts, ./models/p320.ts and ./models/awm.ts (see README) */
+/* weapon models (AK-47, SIG P320, AWM, shotgun): CC BY 4.0, baked into ./models/ak47.ts, ./models/p320.ts, ./models/awm.ts and ./models/shotgun.ts (see README) */
 function mgun(M) {
   if (!M.c) {
     const pos = new Float32Array(M.p.length),
@@ -1139,15 +1148,29 @@ function mgun(M) {
     tx.needsUpdate = true;
     M.c = {
       body: mk(M.b),
-      mag: mk(M.m),
-      mat: new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide }),
+      // optional detachable magazine (hidden while reloading) and pump slide (animated on every shot)
+      mag: M.m ? mk(M.m) : null,
+      slide: M.s ? mk(M.s) : null,
+      mat: new THREE.MeshLambertMaterial({
+        map: tx,
+        side: THREE.DoubleSide,
+        alphaTest: M.at || 0,
+      }),
     };
   }
   const g = new THREE.Group();
   g.add(new THREE.Mesh(M.c.body, M.c.mat));
-  g.mag = new THREE.Mesh(M.c.mag, M.c.mat);
-  g.add(g.mag);
-  g.bb = M.c.body.boundingBox.clone().union(M.c.mag.boundingBox);
+  g.bb = M.c.body.boundingBox.clone();
+  if (M.c.mag) {
+    g.mag = new THREE.Mesh(M.c.mag, M.c.mat);
+    g.add(g.mag);
+    g.bb.union(M.c.mag.boundingBox);
+  }
+  if (M.c.slide) {
+    g.slide = new THREE.Mesh(M.c.slide, M.c.mat);
+    g.add(g.slide);
+    g.bb.union(M.c.slide.boundingBox);
+  }
   return g;
 }
 /* weapons are built from the same small cubes as the soldiers (0.05 m) */
@@ -1185,6 +1208,7 @@ function gun(i) {
   if (i == 0) return mgun(AKM);
   if (i == 1) return mgun(P320);
   if (i == 3) return mgun(AWM);
+  if (i == 4) return mgun(SHOTGUN);
   const b = vb(),
     mg = vb();
   if (i == 0) {
@@ -1293,7 +1317,7 @@ function gun(i) {
   ][i];
   return g;
 }
-const MZ = [-1.45, -0.8, 0, -1.95],
+const MZ = [-1.45, -0.8, 0, -1.95, -1.3],
   TG = new THREE.BoxGeometry(0.03, 0.03, 1.4),
   TMt = new THREE.MeshBasicMaterial({ color: 0xfff0b0 });
 function tracer(a, b) {
@@ -1366,6 +1390,7 @@ const WS: any[] = [
   { n: "PISTOL", mag: 12, res: 48, rl: 1.4 },
   { n: "KNIFE" },
   { n: "SNIPER", mag: 5, res: 20, rl: 2.2 },
+  { n: "SHOTGUN", mag: 8, res: 32, rl: 2.6 },
 ];
 function resetAmmo() {
   WS.forEach((w) => {
@@ -1378,7 +1403,7 @@ let mvA = 0,
   bobT = 0,
   stepA = 0,
   gsel = 0,
-  own = [false, true, true, false];
+  own = [false, true, true, false, false];
 const SP: any = { mode: 0, pm: 0, t: null, fx: 0, fy: 0, fz: 0 };
 let cur = 0,
   cd = 0,
@@ -1389,6 +1414,7 @@ let cur = 0,
   rmb = false,
   swing = 0,
   recoil = 0,
+  pump = 0,
   fl = 0,
   hitT = 0,
   locked = false;
@@ -1404,7 +1430,7 @@ function part(p, w, h, d, c, x, y, z) {
 }
 const vr = new THREE.Group();
 cam.add(vr);
-const vm = [0, 1, 2, 3].map((i) => {
+const vm = [0, 1, 2, 3, 4].map((i) => {
   const g = new THREE.Group(),
     w = gun(i);
   g.add(w);
@@ -1444,6 +1470,10 @@ vm.forEach((v, i) => {
       [0, -0.08, -0.12],
       [0, -0.04, -0.5],
     ],
+    [
+      [0, -0.07, -0.08],
+      [0, -0.06, -0.56],
+    ],
   ][i];
   v.rh = mk(H[0]);
   if (H[1]) {
@@ -1458,8 +1488,53 @@ mf.visible = false;
 const fll = new THREE.PointLight(0xffc060, 0, 7);
 fll.position.set(0.26, -0.2, -1.2);
 vr.add(fll);
+/* one main weapon at a time (AK-47, sniper or shotgun); key 1 always selects it */
+const MAINS = [0, 3, 4];
+const mainW = (): number | undefined => MAINS.find((i) => own[i]);
+/* G: drop the weapon in hand (only main weapons; pistol and knife are the default gear) */
+function dropHeld() {
+  if (!P.alive || specOn() || gsel || !MAINS.includes(cur) || !own[cur]) return;
+  dropMain(cur, true);
+  sel(1);
+}
+/* Q: back to the weapon (or grenade) used before this one */
+function swapLast() {
+  if (!P.alive || specOn()) return;
+  const t = lastSlot;
+  if (t >= 5) {
+    if (gsel != t) selG(t);
+  } else sel(t);
+}
+function selMain() {
+  const m = mainW();
+  if (m !== undefined) sel(m);
+}
+/* buying another main weapon puts the old one (and its spare ammo) on the ground */
+function dropMain(i: number, ahead = false) {
+  let q = spot(P.x, P.z);
+  if (ahead) {
+    // thrown a couple of metres in front of the player when there is room
+    const fx = P.x - Math.sin(P.yaw) * 2.2,
+      fz = P.z - Math.cos(P.yaw) * 2.2;
+    if (Math.abs(fx) < MAP.S - 1 && Math.abs(fz) < MAP.S - 1 && free(fx, fz, 0.3) && clear({ x: P.x, z: P.z }, { x: fx, z: fz }))
+      q = { x: fx, z: fz };
+  }
+  const am = [0, 0, 0, 0, 0];
+  addLoot("w", i, q.x, q.z, WS[i].ammo || 0);
+  if (ahead) LOOT[LOOT.length - 1].nt = 2; // the dropper can not grab it straight back
+  am[i] = WS[i].res || 0;
+  if (am[i] > 0) CORP.push({ o: P, x: q.x, z: q.z, am, life: 30 });
+  own[i] = false;
+  WS[i].ammo = 0;
+  WS[i].res = 0;
+  rl = 0;
+}
+/* slot used before the current one: weapon index (0-4) or grenade (5-7); Q switches back to it */
+let lastSlot = 1;
+const slotNow = () => gsel || cur;
 function sel(i) {
   if (!own[i]) return;
+  if (slotNow() !== i) lastSlot = slotNow();
   cur = i;
   gsel = 0;
   vm.forEach((v) => {
@@ -1472,11 +1547,7 @@ function sel(i) {
   tone(520, 0.04, "triangle", 0.1);
   rl = 0;
   vm.forEach((v, j) => (v.visible = j == i));
-  document
-    .querySelectorAll<HTMLElement>("#bar span")
-    .forEach((s, j) => s.classList.toggle("on", j == i));
 }
-$("bar").innerHTML = WS.map((w, i) => `<span>${i + 1} ${w.n}</span>`).join("");
 sel(1);
 
 function ray(range, spread) {
@@ -1532,13 +1603,13 @@ function ray(range, spread) {
   }
   return { o, d, t, hit, hy: o.y + d.y * t };
 }
-function dealt(r, dmg) {
+function dealt(r, dmg, quiet?) {
   if (!r.hit) return;
   const b = r.hit,
     head = r.hy > 1.38 - (b.ch || 0) * 0.6;
   hurtBot(b, dmg * (head ? 2 : 1), P, head);
   hitT = 0.12;
-  tone(head ? 1800 : 1100, 0.06, "sine", 0.15);
+  if (!quiet) tone(head ? 1800 : 1100, 0.06, "sine", 0.15);
   if (cur == 2) tone(120, 0.1, "sawtooth", 0.2, 50);
   $("cross").classList.add("hit");
   b.seen = 9;
@@ -1564,6 +1635,7 @@ function fire() {
   }
   w.ammo--;
   fl = 0.04;
+  if (cur == 4) return fireShotgun(aimed);
   const mini = cur == 0,
     r = ray(
       300,
@@ -1602,6 +1674,44 @@ function fire() {
   );
   P.pitch += [0.004, 0.02, 0, 0.06][cur] * (aimed ? 0.5 : 1);
   dealt(r, [32, 28, 0, 95][cur]);
+}
+/* shotgun: every shell fires several pellets; damage drops with distance and the pump is worked between shots */
+const SG = { pellets: 8, dmg: 15, range: 60, falloff: 45, spread: 0.075, aimSpread: 0.045, cd: 0.95 };
+function fireShotgun(aimed: boolean) {
+  cd = SG.cd;
+  pump = 1;
+  recoil = 0.14;
+  wsnd(4, 1);
+  const from = cam.localToWorld(new THREE.Vector3(0.26, -0.24, MZ[4]));
+  let hit = false;
+  for (let i = 0; i < SG.pellets; i++) {
+    const r = ray(SG.range, aimed ? SG.aimSpread : SG.spread),
+      to = new THREE.Vector3(
+        r.o.x + r.d.x * r.t,
+        r.o.y + r.d.y * r.t,
+        r.o.z + r.d.z * r.t,
+      );
+    if (i == 0) {
+      fx(from, r.d, 12, 0xffb030, 9, 0.05, 0.2);
+      fx(from, r.d, 4, 0x999999, 1.5, 0.14, 0.7, 1);
+    }
+    tracer(from, to);
+    fx(
+      to,
+      { x: -r.d.x * 0.4, y: 0.6, z: -r.d.z * 0.4 },
+      2,
+      r.hit ? 0xcc2222 : 0xd8c090,
+      3,
+      0.05,
+      0.35,
+    );
+    if (r.hit) {
+      hit = true;
+      dealt(r, SG.dmg * Math.max(0.15, 1 - r.t / SG.falloff), true);
+    }
+  }
+  if (hit) tone(1100, 0.06, "sine", 0.15);
+  P.pitch += 0.05 * (aimed ? 0.5 : 1);
 }
 function reload() {
   const w = WS[cur];
@@ -1842,6 +1952,7 @@ const HT = [
   { h: [0.12, 0.5, -0.3], r: [0, -0.097, -0.025], l: [-0.03, -0.07, -0.08], m: [0, -0.17, 0] },
   { h: [0.25, 0.4, -0.35], r: [0, 0, 0.05], l: null, m: null },
   { h: [0.06, 0.55, -0.1], r: [0, -0.08, -0.12], l: [0, -0.04, -0.5], m: [0, -0.1, -0.3] },
+  { h: [0.06, 0.55, -0.08], r: [0, -0.07, -0.08], l: [0, -0.06, -0.56], m: [0, -0.1, -0.22] },
 ];
 const _F = new THREE.Vector3(0, 0, -1),
   _D = new THREE.Vector3();
@@ -1922,7 +2033,7 @@ function mkBot(team) {
   g.hm.visible = false;
   g.arm.add(g.hm);
   g.hold = new THREE.Group();
-  g.guns = [0, 1, 2, 3].map((i) => {
+  g.guns = [0, 1, 2, 3, 4].map((i) => {
     const w = gun(i);
     g.hold.add(w);
     return w;
@@ -2073,13 +2184,15 @@ const BW = [
     { r: 1.4, d: 0.8, m: 9 },
     { r: 1.2, d: 2.5, m: 99 },
     { r: 3.5, d: 4.5, m: 4 },
+    { r: 2.2, d: 3.2, m: 8 },
   ],
-  BZ = [1, 0.3, 0, 1.3];
+  BZ = [1, 0.3, 0, 1.3, 0.85];
 function botShoot(b, t, dist) {
   b.sh = performance.now();
   const D = DIFF[diff],
     W = BW[b.w],
-    kn = b.w == 2;
+    kn = b.w == 2,
+    rng = b.w == 4 ? 30 : 80;
   if (kn && dist > 3) return;
   if (!kn && b.am[b.w] <= 0) {
     if (b.rs[b.w] > 0 && !b.rlT) b.rlT = 2;
@@ -2090,7 +2203,9 @@ function botShoot(b, t, dist) {
       R() <
         Math.min(
           1,
-          (1 - Math.min(dist, 80) / 80) * D.acc * (b.w == 3 ? 1.6 : 1),
+          (1 - Math.min(dist, rng) / rng) *
+            D.acc *
+            (b.w == 3 ? 1.6 : b.w == 4 ? 1.3 : 1),
         ),
     dmg = D.dmg * W.d;
   if (!kn) {
@@ -2195,7 +2310,10 @@ function updBot(b, dt) {
         b.gt = 3 + R() * 4;
         botNade(b, t, dist);
       }
-      const dw = bpick(b, dist > 38 ? 3 : dist < 4 ? 2 : b.pref);
+      const dw = bpick(
+        b,
+        dist > 38 ? 3 : dist < 4 ? 2 : dist < 14 && b.own[4] ? 4 : b.pref,
+      );
       if (dw != b.w && !b.swT) {
         b.swT = 0.5;
         b.nw = dw;
@@ -2309,16 +2427,22 @@ function updBot(b, dt) {
 /* ---------- LOOT: weapons, grenades, medkits drop around a body; ammo stays on the body ---------- */
 let CORP = [];
 const LOOT = [],
-  LN = ["AK-47", "PISTOL", "KNIFE", "SNIPER"],
+  LN = ["AK-47", "PISTOL", "KNIFE", "SNIPER", "SHOTGUN"],
   GN = { 5: "Frag grenade", 6: "Flashbang", 7: "Smoke grenade" };
 function bpick(b, i) {
   const ok = (j) => b.own[j] && (j == 2 || b.am[j] + b.rs[j] > 0);
   if (ok(i)) return i;
-  for (const j of [0, 1, 3, 2]) if (ok(j)) return j;
+  for (const j of [0, 4, 1, 3, 2]) if (ok(j)) return j;
   return 2;
 }
 function loadout(b) {
-  const o = [!!S.bw[0], !!S.bw[1], !!S.bw[2], !!S.bw[3] && R() < 0.35];
+  const o = [
+    !!S.bw[0],
+    !!S.bw[1],
+    !!S.bw[2],
+    !!S.bw[3] && R() < 0.35,
+    !!S.bw[4] && R() < 0.5,
+  ];
   if (!o.some(Boolean)) o[aw(0)] = true;
   Object.assign(b, {
     own: o,
@@ -2349,7 +2473,7 @@ function addLoot(t, v, x, z, mag) {
   if (t == "w") {
     it = gun(v);
     it.scale.setScalar(1.25);
-    it.position.z = [0.5, 0.2, 0.1, 0.65][v];
+    it.position.z = [0.5, 0.2, 0.1, 0.65, 0.38][v];
   } else if (t == "k") {
     it = mdl("kit");
     it.scale.setScalar(1.3);
@@ -2398,15 +2522,16 @@ function spot(x, z) {
 function dropLoot(o) {
   const isP = o === P,
     it = [],
-    am = [0, 0, 0, 0];
+    am = [0, 0, 0, 0, 0];
   if (isP) {
-    [0, 3].forEach((i) => own[i] && it.push(["w", i, WS[i].ammo || 0]));
+    [0, 3, 4].forEach((i) => own[i] && it.push(["w", i, WS[i].ammo || 0]));
     [5, 6, 7].forEach((k) => {
       for (let j = 0; j < gr[k]; j++) it.push(["g", k]);
     });
     for (let j = 0; j < kits; j++) it.push(["k", 0]);
     am[0] = WS[0].res || 0;
     am[3] = WS[3].res || 0;
+    am[4] = WS[4].res || 0;
     am[1] = (WS[1].ammo || 0) + (WS[1].res || 0);
     WS.forEach((w) => {
       if (w.mag) {
@@ -2414,19 +2539,20 @@ function dropLoot(o) {
         w.res = 0;
       }
     });
-    own = [false, true, true, false];
+    own = [false, true, true, false, false];
     gr = { 5: 0, 6: 0, 7: 0 };
     kits = 0;
   } else {
-    [0, 3].forEach((i) => o.own[i] && it.push(["w", i, o.am[i]]));
+    [0, 3, 4].forEach((i) => o.own[i] && it.push(["w", i, o.am[i]]));
     [5, 6, 7].forEach((k) => {
       for (let j = 0; j < o.gr[k]; j++) it.push(["g", k]);
     });
     for (let j = 0; j < o.kits; j++) it.push(["k", 0]);
     am[0] = o.rs[0];
     am[3] = o.rs[3];
+    am[4] = o.rs[4];
     am[1] = o.am[1] + o.rs[1];
-    o.own = [false, false, false, false];
+    o.own = [false, false, false, false, false];
     o.gr = { 5: 0, 6: 0, 7: 0 };
     o.kits = 0;
   }
@@ -2465,6 +2591,7 @@ function takeLoot(o, l) {
     v = l.w;
   if (l.t == "w") {
     if (ip ? own[v] : o.own[v]) return false;
+    if (ip && MAINS.includes(v) && mainW() !== undefined) return false;
     if (ip) {
       own[v] = true;
       WS[v].ammo = Math.min(l.mag, WS[v].mag);
@@ -2519,7 +2646,7 @@ function lootGoal(b) {
     const d = H(c.x - b.x, c.z - b.z);
     if (
       d < bd &&
-      [0, 1, 3].some((i) => b.own[i] && c.am[i] > 0 && b.rs[i] < BW[i].m * 2)
+      [0, 1, 3, 4].some((i) => b.own[i] && c.am[i] > 0 && b.rs[i] < BW[i].m * 2)
     ) {
       bd = d;
       best = c;
@@ -2543,11 +2670,12 @@ function updLoot(dt) {
       LOOT.splice(i, 1);
       continue;
     }
+    l.nt = Math.max(0, (l.nt || 0) - dt);
     l.m.rotation.y += dt * 1.6;
     l.m.position.y = 0.4 + Math.sin(tm * 2 + l.ph) * 0.08;
     l.g.visible = l.life > 5 || Math.floor(l.life * 6) % 2 == 0;
     for (const o of cs) {
-      if (o.y > 1.2 || H(o.x - l.x, o.z - l.z) > 1.1) continue;
+      if (o.y > 1.2 || H(o.x - l.x, o.z - l.z) > 1.1 || (o === P && l.nt > 0)) continue;
       if (takeLoot(o, l)) {
         killLoot(l);
         LOOT.splice(i, 1);
@@ -2561,7 +2689,7 @@ function updLoot(dt) {
     for (const o of cs) {
       if (o.y > 1.2 || H(o.x - c.x, o.z - c.z) > 2.4) continue;
       const ow = o === P ? own : o.own;
-      for (const w of [0, 1, 3]) {
+      for (const w of [0, 1, 3, 4]) {
         if (c.am[w] <= 0 || !ow[w]) continue;
         const n = giveAmmo(o, w, c.am[w]);
         if (n > 0) {
@@ -3078,7 +3206,7 @@ function rarm(rp) {
     (rp > 0.2 && rp < 0.4) || (rp > 0.6 && rp < 0.85),
   ];
 }
-const FPR = [[0, -0.18, -0.42], [0, -0.17, 0], null, [0, -0.1, -0.3]];
+const FPR = [[0, -0.18, -0.42], [0, -0.17, 0], null, [0, -0.1, -0.3], [0, -0.1, -0.22]];
 let fpd = false;
 function fpReload(rp) {
   FPM.forEach((m) => m.material.color.setHex(P.team ? 0x2a4a8a : 0x8a7a4a));
@@ -3212,6 +3340,14 @@ const SHOP: any[] = [
   },
   {
     t: "w",
+    w: 4,
+    n: "Shotgun",
+    p: 2200,
+    d: "Pump action · 8 shells · deadly up close",
+    mk: () => gun(4),
+  },
+  {
+    t: "w",
     w: 3,
     n: "Sniper",
     p: 4750,
@@ -3234,6 +3370,15 @@ const SHOP: any[] = [
     p: 250,
     amt: 30,
     d: "+30 rounds",
+    mk: () => mdl("ammo"),
+  },
+  {
+    t: "a",
+    w: 4,
+    n: "Shotgun shells",
+    p: 150,
+    amt: 8,
+    d: "+8 shells",
     mk: () => mdl("ammo"),
   },
   {
@@ -3294,7 +3439,9 @@ const CAP = { 5: 1, 6: 2, 7: 1 },
 });
 function selG(k) {
   if (gr[k] > 0 && P.alive) {
+    const was = slotNow();
     gsel = gsel == k ? 0 : k;
+    lastSlot = was;
     tone(520, 0.04, "triangle", 0.1);
   }
 }
@@ -3308,7 +3455,7 @@ function throwSel() {
 const CATS = { w: "WEAPONS", a: "AMMO", k: "HEALTH", g: "GRENADES" };
 function resetInv() {
   resetAmmo();
-  own = [false, true, true, false];
+  own = [false, true, true, false, false];
   gr = { 5: 0, 6: 0, 7: 0 };
   kits = 0;
   P.money = 5000;
@@ -3341,6 +3488,8 @@ function buy(i) {
   else if (it.t == "w") {
     if (own[it.w]) msg = "Already owned";
     else {
+      const old = mainW();
+      if (old !== undefined) dropMain(old);
       own[it.w] = true;
       WS[it.w].ammo = WS[it.w].mag;
       WS[it.w].res = 0;
@@ -3376,13 +3525,9 @@ addEventListener("keydown", (e) => {
     $("shopdone").click();
 });
 function nextW(d) {
-  for (let k = 1; k <= 4; k++) {
-    const i = (cur + d * k + 8) % 4;
-    if (own[i]) {
-      sel(i);
-      return;
-    }
-  }
+  const slots = [mainW(), 1, 2].filter((i) => i !== undefined && own[i]),
+    at = slots.indexOf(cur);
+  if (slots.length) sel(slots[(Math.max(at, 0) + d + slots.length) % slots.length]);
 }
 function useKit() {
   if (kits > 0 && P.alive && P.hp < hpCap(P)) {
@@ -3589,15 +3734,11 @@ function drawMini() {
   }
 }
 function hudExtra() {
-  $("inv").innerHTML =
-    `<b>$${P.money | 0}</b> &nbsp; Medkit ${kits} <i>[H]</i> &nbsp; Frag ${gr[5]} <i>[5]</i> &nbsp; Flash ${gr[6]} <i>[6]</i> &nbsp; Smoke ${gr[7]} <i>[7]</i>`;
+  $("inv").innerHTML = `<b>$${P.money | 0}</b>`;
   $("hint").textContent =
     M.on && !M.over && P.alive && M.shopT > 0
       ? `SHOP OPEN ${Math.ceil(M.shopT)}s \u2013 PRESS B`
       : "";
-  document
-    .querySelectorAll<HTMLElement>("#bar span")
-    .forEach((e, j) => (e.style.opacity = String(own[j] ? 1 : 0.25)));
   $("fb").style.opacity = Math.min(1, P.fl || 0);
   const spo = specOn();
   $("spec").textContent = spo
@@ -3606,7 +3747,7 @@ function hudExtra() {
   $("msg").style.visibility =
     spo && !(M.mode == 0 && (M.rb > 0 || M.re > 0)) ? "hidden" : "visible";
   if (spo) $("cross").style.visibility = "hidden";
-  ["hp", "wp", "bar", "inv"].forEach(
+  ["hp", "wp", "inv"].forEach(
     (i) => ($(i).style.display = P.spec ? "none" : ""),
   );
   drawMini();
@@ -3789,16 +3930,17 @@ setImg("sides", [
 addEventListener("keydown", (e) => {
   K[e.code] = true;
   if (!locked) return;
-  if (e.code == "Digit1") sel(0);
+  if (e.code == "Digit1") selMain();
   if (e.code == "Digit2") sel(1);
   if (e.code == "Digit3") sel(2);
-  if (e.code == "Digit4") sel(3);
   if (e.code == "KeyR") reload();
   if (e.code == "Space" && !e.repeat && specOn()) SP.mode = (SP.mode + 1) % 3;
   if (e.code == "Digit5") selG(5);
   if (e.code == "Digit6") selG(6);
   if (e.code == "Digit7") selG(7);
   if (e.code == "KeyH") useKit();
+  if (e.code == "KeyQ") swapLast();
+  if (e.code == "KeyG") dropHeld();
   if (e.code == "KeyB" && M.shopT > 0 && M.on && !M.over && P.alive) {
     shopOpen = true;
     document.exitPointerLock();
@@ -3854,7 +3996,6 @@ function show(n) {
   document
     .querySelectorAll<HTMLElement>(".scr")
     .forEach((e) => (e.style.display = e.id == "s-" + n ? "flex" : "none"));
-  $("hb").style.display = n == "main" || n == "pause" ? "flex" : "none";
 }
 function scr(n) {
   $("menu").className = n == "pause" ? "m-pause" : "m-land";
@@ -3980,7 +4121,7 @@ function loop(now) {
       const f = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0),
         r = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0),
         n = H(f, r) || 1;
-      let sp = cur == 2 ? 7 : cur == 0 ? 5.4 : cur == 3 ? 5 : 6;
+      let sp = cur == 2 ? 7 : cur == 0 ? 5.4 : cur == 3 ? 5 : cur == 4 ? 5.6 : 6;
       P.ch =
         (P.ch || 0) +
         ((K.ShiftLeft || K.ShiftRight ? 1 : 0) - (P.ch || 0)) *
@@ -4038,7 +4179,7 @@ function loop(now) {
     updG(dt);
     updLoot(dt);
   }
-  const tf = cur == 0 ? 55 : cur == 1 ? 58 : cur == 3 ? 12 : 70;
+  const tf = cur == 0 ? 55 : cur == 1 ? 58 : cur == 3 ? 12 : cur == 4 ? 62 : 70;
   cam.fov += ((aim > 0.01 ? tf : 75) - cam.fov) * Math.min(1, dt * 12);
   cam.updateProjectionMatrix();
   cam.position.set(
@@ -4059,6 +4200,10 @@ function loop(now) {
   specCam(dt);
   recoil = Math.max(0, recoil - dt * 0.4);
   swing = Math.max(0, swing - dt * 4);
+  pump = Math.max(0, pump - dt / SG.cd);
+  // pump action: after the shot the forend slides back and forward again
+  const pk = Math.min(1, Math.max(0, ((1 - pump) - 0.25) / 0.6));
+  vm[4].w.slide.position.z = pump > 0 ? Math.sin(pk * Math.PI) * 0.12 : 0;
   fl = Math.max(0, fl - dt);
   const rp = rl > 0 && WS[cur].rl ? 1 - rl / WS[cur].rl : 0,
     rs = Math.sin(rp * Math.PI),
@@ -4123,8 +4268,8 @@ function loop(now) {
   $("hp").textContent = "\u2764 " + Math.ceil(P.hp);
   $("hp").style.color = P.hp < 30 ? "#e24b3a" : "";
   $("wp").innerHTML = gsel
-    ? `<small>${{ 5: "FRAG GRENADE", 6: "FLASHBANG", 7: "SMOKE GRENADE" }[gsel]} \u2013 CLICK TO THROW</small>${gr[gsel]}`
-    : `<small>${w.n}${rl > 0 ? " \u2013 RELOADING" : spin > 0 && spin < 1 ? " \u2013 SPINNING UP" : ""}</small>${cur == 2 ? "\u221E" : w.ammo + " / " + w.res}`;
+    ? `<small>CLICK TO THROW</small>${gr[gsel]}`
+    : `<small>${rl > 0 ? "RELOADING" : spin > 0 && spin < 1 ? "SPINNING UP" : "\u00a0"}</small>${cur == 2 ? "\u221E" : w.ammo + " / " + w.res}`;
   hudRender();
   hudExtra();
   rend.render(scene, cam);

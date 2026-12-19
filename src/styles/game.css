@@ -52,24 +52,6 @@ canvas {
   text-align: right;
   font-size: 14px;
 }
-#bar {
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-  font-size: 12px;
-}
-#bar span {
-  padding: 6px 10px;
-  background: #0008;
-  border: 2px solid #0000;
-  border-radius: 4px;
-}
-#bar .on {
-  border-color: var(--ac);
-  color: var(--ac);
-}
 #cross {
   left: 50%;
   top: 50%;
@@ -268,6 +250,19 @@ canvas {
   margin-right: 4px;
   color: var(--ac);
   font: 10px Verdana;
+}
+.guide {
+  grid-column: 1/3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.guide .help {
+  justify-content: flex-start;
+  max-width: none;
+}
+.guide .tip {
+  max-width: none;
 }
 .tip {
   font-size: 10.5px;
@@ -543,7 +538,8 @@ body.paused #msg {
   .set {
     grid-template-columns: 1fr;
   }
-  .set h4 {
+  .set h4,
+  .guide {
     grid-column: 1;
   }
 }
