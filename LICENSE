@@ -1,0 +1,29 @@
+Cube Strike
+Copyright (c) 2026 Shahriyor. All rights reserved.
+
+This software, including its source code, game design, code structure, menus,
+interface and original graphics (the "Software"), is the exclusive property of
+the copyright holder and is protected by copyright law.
+
+The source code is published for viewing only. No license or right is granted
+to any person to use, copy, modify, merge, publish, distribute, sublicense,
+host, sell, or create derivative works from the Software, in whole or in part,
+without the prior written permission of the copyright holder.
+
+Viewing the repository on GitHub, and the forking that GitHub's Terms of
+Service allow on its own platform, do not grant any of the rights above.
+
+Third-party assets
+------------------
+The 3D models listed under "Credits" in README.md (stored in contents/ and
+baked into src/engine/gameEngine.js and public/maps/skeld.bin) belong to
+their authors and remain under their own licenses (CC BY 4.0, and
+CC BY-NC-SA 4.0 for the minigun model). This license does not apply to them
+and does not limit the rights those licenses give.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+For permission requests, contact the copyright holder through GitHub:
+https://github.com/Shahriyor2010th
