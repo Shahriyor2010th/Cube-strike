@@ -1,0 +1,26 @@
+import { memo } from "react";
+import { MainScreen, MultiplayerScreen } from "../screens/MainScreen";
+import { StartScreen } from "../screens/StartScreen";
+import { SettingsScreen } from "../screens/SettingsScreen";
+import { EndScreen, PauseScreen, ShopScreen } from "../screens/OtherScreens";
+
+/**
+ * All menu screens. The engine shows/hides them by toggling `display` and sets the class
+ * of #menu (m-land / m-pause / m-win ...) to recolor it, so React must never re-render this tree
+ * (it is memoized and has no props or state).
+ */
+function MenuBase() {
+  return (
+    <div id="menu" className="m-land">
+      <MainScreen />
+      <MultiplayerScreen />
+      <StartScreen />
+      <SettingsScreen />
+      <ShopScreen />
+      <PauseScreen />
+      <EndScreen />
+    </div>
+  );
+}
+
+export const Menu = memo(MenuBase);

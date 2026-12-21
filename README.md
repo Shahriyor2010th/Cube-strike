@@ -1,49 +1,38 @@
 # Cube Strike (React + TypeScript)
 
-A CS-style cube shooter, ported from a single HTML file to a Vite + React + TSX project.
-Layout, graphics, gameplay and all 3D models are unchanged.
+The Cube Strike browser shooter, wrapped in a Vite + React + TypeScript project.
 
 ## Run
-
-```bash
-npm install
-npm run dev        # development server
-npm run build      # production build -> dist/
-npm run preview    # serve the production build
-npm run typecheck  # optional: tsc --noEmit
 ```
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-checks, then builds to dist/
+npm run preview    # serve the production build
+```
+`dist/` is a static site: GitHub Pages, Netlify, Cloudflare Pages and Vercel all work (`base` is `./`).
 
 ## Structure
-
 ```
-index.html              page shell (title, favicon, <body class="paused">)
-src/main.tsx            React entry point
-src/App.tsx             HUD, menus and overlays as JSX; loads the engine once the DOM exists
-src/styles/game.css     all original CSS, untouched
-src/game/engine.ts      the game (Three.js scene, bots, weapons, shop, audio, input, loop)
-src/game/models/        baked 3D models: soldier, ak47, p320, awm, shotgun
+index.html                      Vite entry (body keeps the "paused" class the engine toggles)
+src/main.tsx                    mounts <App/>
+src/App.tsx                     renders HUD + menus, then starts the engine once
+src/components/Hud.tsx          in-game overlay elements (filled by the engine)
+src/components/Menu.tsx         menu container
+src/components/Cards.tsx        map / mode / side option cards
+src/components/RangeField.tsx   slider setting row
+src/screens/*.tsx               main, multiplayer, start, settings, shop, pause, end screens
+src/data/menuData.ts            typed menu content (maps, modes, sides, bot weapons, key help, credits)
+src/engine/gameEngine.js        the game itself (3D scene, bots, weapons, shop, audio) - bundled build
+src/engine/loadEngine.ts        starts the engine exactly once after React has rendered
+src/styles/game.css             all styles
 ```
 
-The engine drives the HUD imperatively (by element id), as in the original, so `App`
-holds no React state and renders once. `three` is pinned to `0.128.0`, the same
-version the original page loaded from the CDN.
+## Notes
+- The menu/HUD markup is rendered by React but must keep its element ids, classes and `data-*` attributes: the engine finds them by id. The components are memoized and static on purpose.
+- `src/engine/gameEngine.js` is the compiled game logic (Three.js bundled in) taken from `Cube Strike.html`. It is not readable TypeScript source. To port it to TypeScript, the original un-bundled source is needed.
 
-## Credits (CC BY 4.0)
+## Credits
+Weapon models: "Minecraft AK-47" and "(Minecraft) Sig P320" by jape-_-, "Minecraft - AWM" by FinnishMan, "Shotgun winchester" by Mikmi, "FREE | Uzi Pro - Minecraft" by LZ Blocks, "(Minecraft) Sniper Rifle" by jape-_-, "Minecraft Diamond Armor" by TNT3412 (iron and leather are recolors), "ICE SPIKES Minecraft" (map) by DURVESH123, "Among Us - Map \"The Skeld\"" by Pablopcb, "U.S. Soldier" by samkoque (terrorist look is a recolored adaptation). All CC BY 4.0.
+Minigun model: "Bad Ass Hot Glue Gun" by Kastle (https://sketchfab.com/kastle), CC BY-NC-SA 4.0 (non-commercial, share-alike).
 
-- "U.S. Soldier" by samkoque
-- "Minecraft AK-47" and "(Minecraft) Sig P320" by jape-_- (Jasu Pellonpaa)
-- "Minecraft - AWM" by FinnishMan
-- "Shotgun winchester" by Mikmi (https://sketchfab.com/dmanacin)
-
-## Controls
-
-`1` main weapon (AK-47, shotgun or sniper), `2` pistol, `3` knife, `5 6 7` grenades, `H` medkit,
-`B` shop, `R` reload, `Q` last used weapon, `G` drop the main weapon in hand, mouse wheel to switch. The full guide is in Settings.
-
-Only one main weapon can be carried: buying another one drops the old one (with its loaded ammo)
-on the ground. 
-## Shotgun
-
-Pump action, 8 shells per magazine (24 in reserve at most), 8 pellets per shot with distance falloff,
-headshot bonus per pellet, pump animation, own sound, reload, shop entry ($2200, shells $150),
-bot use (settings checkbox), and drop/pick-up like the other weapons.
+The original GLB files are in `contents/`; they are baked into `src/engine/gameEngine.js` (weapon slots 6 = Sniper Rifle, 7 = Minigun).

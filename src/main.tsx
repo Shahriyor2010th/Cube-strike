@@ -1,10 +1,6 @@
-import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
 import "./styles/game.css";
+import App from "./App";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// No <StrictMode>: the engine owns the canvas and the menu DOM, and must start exactly once.
+createRoot(document.getElementById("root")!).render(<App />);
