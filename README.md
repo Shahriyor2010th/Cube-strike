@@ -1,6 +1,6 @@
-# Cube Strike (React + TypeScript)
+# Mix-Strike (React + TypeScript)
 
-The Cube Strike browser shooter, wrapped in a Vite + React + TypeScript project.
+The Mix-Strike browser shooter, wrapped in a Vite + React + TypeScript project.
 
 ## Run
 ```
@@ -29,7 +29,7 @@ src/styles/game.css             all styles
 
 ## Notes
 - The menu/HUD markup is rendered by React but must keep its element ids, classes and `data-*` attributes: the engine finds them by id. The components are memoized and static on purpose.
-- `src/engine/gameEngine.js` is the compiled game logic (Three.js bundled in) taken from `Cube Strike.html`. It is not readable TypeScript source. To port it to TypeScript, the original un-bundled source is needed.
+- `src/engine/gameEngine.js` is the compiled game logic (Three.js bundled in) taken from the original single-file HTML version. It is not readable TypeScript source. To port it to TypeScript, the original un-bundled source is needed.
 
 ## License
 

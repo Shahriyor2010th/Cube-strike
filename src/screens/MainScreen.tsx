@@ -1,8 +1,8 @@
 export function MainScreen() {
   return (
     <div className="scr" id="s-main" style={{ display: "flex" }}>
-      <h1 className="ttl">CUBE STRIKE</h1>
-      <div className="sub">Dust-style arena shooter</div>
+      <h1 className="ttl">MIX-STRIKE</h1>
+      <div className="sub">Welcome to the mixed battles</div>
       <div className="col">
         <button className="big" id="m-start">START</button>
         <button className="big sec" id="m-set">SETTINGS</button>
