@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { RangeField } from "../components/RangeField";
 import {
   BOT_WEAPONS,
+  CREDITS,
   DEFAULT_DIFFICULTY,
   DIFFICULTIES,
   HELP_KEYS,
@@ -11,60 +13,93 @@ import {
   VOLUME,
 } from "../data/menuData";
 
+const TABS = ["Game", "Bots", "Controls", "How to play", "Credits"] as const;
+
+/** Every tab stays mounted (only hidden): the engine binds the inputs once at start. */
 export function SettingsScreen() {
+  const [tab, setTab] = useState(0);
   return (
-    <div className="scr" id="s-set">
-      <h1 className="ttl sm">SETTINGS</h1>
-      <div className="set">
-        <h4>PLAYER</h4>
-        <label>
-          Name
-          <input type="text" data-k="name" maxLength={14} style={{ width: "120px" }} defaultValue="You" />
-        </label>
-        <RangeField s={SENSITIVITY} />
+    <div className="scr page" id="s-set">
+      <header>
+        <h1>Settings</h1>
+      </header>
+      <main className="split">
+        <nav>
+          {TABS.map((t, i) => (
+            <button key={t} className={i === tab ? "on" : ""} onClick={() => setTab(i)}>{t}</button>
+          ))}
+        </nav>
+        <div className="pane">
+          <section hidden={tab !== 0}>
+            <label>
+              Your name
+              <input type="text" data-k="name" maxLength={14} defaultValue="You" />
+            </label>
+            <RangeField s={SENSITIVITY} />
+            <RangeField s={VOLUME} />
+            <label>Auto aim <input type="checkbox" data-k="aa" /></label>
+            <label>Damage teammates <input type="checkbox" data-k="ff" /></label>
+          </section>
 
-        <h4>AUDIO &amp; GAMEPLAY</h4>
-        <RangeField s={VOLUME} />
-        <label>Auto aim <input type="checkbox" data-k="aa" /></label>
-        <label>Damage allies <input type="checkbox" data-k="ff" /></label>
-        <span />
+          <section hidden={tab !== 1}>
+            <p>Changes here apply when you start a new match.</p>
+            <RangeField s={TERRORIST_BOTS} />
+            <RangeField s={SF_BOTS} />
+            <label>
+              Difficulty
+              <select data-k="diff" defaultValue={DEFAULT_DIFFICULTY}>
+                {DIFFICULTIES.map((d, i) => (
+                  <option value={i} key={d}>{d}</option>
+                ))}
+              </select>
+            </label>
+            <h2>Weapons bots may use</h2>
+            <div className="checks">
+              {BOT_WEAPONS.map((w, i) => (
+                <label key={w}>
+                  {w} <input type="checkbox" data-w={i} defaultChecked />
+                </label>
+              ))}
+            </div>
+          </section>
 
-        <h4>BOTS (applied on new match)</h4>
-        <RangeField s={TERRORIST_BOTS} />
-        <RangeField s={SF_BOTS} />
-        <label>
-          Difficulty
-          <select data-k="diff" defaultValue={DEFAULT_DIFFICULTY}>
-            {DIFFICULTIES.map((d, i) => (
-              <option value={i} key={d}>{d}</option>
-            ))}
-          </select>
-        </label>
-        <span />
-
-        <h4>WEAPONS BOTS MAY USE</h4>
-        {BOT_WEAPONS.map((w, i) => (
-          <label key={w}>
-            {w} <input type="checkbox" data-w={i} defaultChecked />
-          </label>
-        ))}
-
-        <h4>GUIDE &amp; INFO</h4>
-        <div className="guide">
-          <div className="help">
+          <section hidden={tab !== 2} className="keys">
             {HELP_KEYS.map(([key, what]) => (
-              <span key={key}>
+              <div key={key}>
                 <kbd>{key}</kbd>
                 {what}
-              </span>
+              </div>
             ))}
-          </div>
-          {TIPS.map((t) => (
-            <div className="tip" key={t.slice(0, 24)}>{t}</div>
-          ))}
+          </section>
+
+          <section hidden={tab !== 3}>
+            {TIPS.map(([title, text]) => (
+              <div key={title}>
+                <h2>{title}</h2>
+                <p>{text}</p>
+              </div>
+            ))}
+          </section>
+
+          <section hidden={tab !== 4}>
+            {CREDITS.map(([license, models]) => (
+              <div key={license}>
+                <h2>{license}</h2>
+                <ul>
+                  {models.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
         </div>
-      </div>
-      <button className="big sec back">BACK</button>
+      </main>
+      <footer>
+        <div className="btns">
+          <button className="big back">DONE</button>
+        </div>
+      </footer>
     </div>
   );
 }

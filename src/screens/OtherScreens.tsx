@@ -1,13 +1,22 @@
+/** The engine fills the category sidebar (#shopnav) and the items of the open category (#shopgrid). */
 export function ShopScreen() {
   return (
-    <div className="scr" id="s-shop">
-      <h1 className="ttl sm">SHOP</h1>
-      <div className="sub">
-        <span id="money" /> · <span id="shopt" />
-      </div>
-      <div id="shopgrid" />
-      <div id="shopmsg" className="lbl">{"\u00a0"}</div>
-      <button className="big" id="shopdone">DONE — PLAY</button>
+    <div className="scr page" id="s-shop">
+      <header className="row">
+        <h1>Shop</h1>
+        <span id="shopt" />
+        <b id="money" />
+      </header>
+      <main className="split">
+        <nav id="shopnav" />
+        <div id="shopgrid" className="pane" />
+      </main>
+      <footer>
+        <div id="shopmsg" />
+        <div className="btns">
+          <button className="big" id="shopdone">PLAY</button>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -17,7 +26,7 @@ export function PauseScreen() {
     <div className="scr" id="s-pause">
       <h1 className="ttl">PAUSED</h1>
       <div className="sub">Match in progress</div>
-      <div id="p-note" className="lbl" style={{ color: "var(--ac)" }}>{"\u00a0"}</div>
+      <div id="p-note">{"\u00a0"}</div>
       <div className="col">
         <button className="big" id="p-res">RESUME</button>
         <button className="big sec" id="p-set">SETTINGS</button>

@@ -36,7 +36,9 @@ src/styles/game.css             all styles
 Copyright (c) 2026 Shahriyor. All rights reserved. The code is published for viewing only; copying, modifying, redistributing or hosting it is not allowed without written permission. See [LICENSE](LICENSE). Third-party models below keep their own licenses.
 
 ## Credits
-Weapon models: "Minecraft AK-47" and "(Minecraft) Sig P320" by jape-_-, "Minecraft - AWM" by FinnishMan, "Shotgun winchester" by Mikmi, "FREE | Uzi Pro - Minecraft" by LZ Blocks, "(Minecraft) Sniper Rifle" by jape-_-, "Minecraft Diamond Armor" by TNT3412 (iron and leather are recolors), "ICE SPIKES Minecraft" (map) by DURVESH123, "Among Us - Map \"The Skeld\"" by Pablopcb, "U.S. Soldier" by samkoque (terrorist look is a recolored adaptation). All CC BY 4.0.
+Weapon models: "Minecraft AK-47" and "(Minecraft) Sig P320" by jape-_-, "Minecraft - AWM" by FinnishMan, "Shotgun winchester" by Mikmi, "FREE | Uzi Pro - Minecraft" by LZ Blocks, "(Minecraft) Sniper Rifle" by jape-_-, "Minecraft Diamond Armor" by TNT3412 (iron and leather are recolors), "ICE SPIKES Minecraft" (map) by DURVESH123, "Among Us - Map \"The Skeld\"" by Pablopcb, "Taiwan" (map) by patrix (CC BY-SA 4.0), "minecraft katana" by DURVESH123, "KelTec RFB" by Pos_2333, "[Minecraft] Desert Eagle" by PENcraft, "Escape The Backrooms Hazmat" by taggedk (simplified; red version is a recolor), "among us" (crewmate) by fnaf fan, "U.S. Soldier" by samkoque (terrorist look is a recolored adaptation). All CC BY 4.0.
+Map "Level 0": "(PSX) - Backroom" by Kasugay (https://sketchfab.com/Kasugay), Sketchfab Standard license (not Creative Commons), so the original GLB is not included in `contents/`.
 Minigun model: "Bad Ass Hot Glue Gun" by Kastle (https://sketchfab.com/kastle), CC BY-NC-SA 4.0 (non-commercial, share-alike).
+"Minecraft - AN-94" and "Minecraft - HL2 Colt Python" by hatt_ (https://sketchfab.com/hatt_), CC BY-NC 4.0 (non-commercial).
 
-The original GLB files are in `contents/`; they are baked into `src/engine/gameEngine.js` (weapon slots 6 = Sniper Rifle, 7 = Minigun).
+The original GLB files are in `contents/`; they are baked into `src/engine/gameEngine.js` (weapon slots 2 = Katana, 6 = Sniper Rifle, 7 = Minigun, 8 = AN-94, 9 = KelTec RFB, 10 = Colt Python, 11 = Desert Eagle).
