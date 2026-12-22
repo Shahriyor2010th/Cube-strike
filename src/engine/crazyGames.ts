@@ -36,8 +36,9 @@ async function setup(): Promise<void> {
   sdk.game.addSettingsChangeListener(applySettings);
 }
 
-/** Resolves once the SDK is ready, failed, or took longer than 5 s: never blocks the game. */
-export function initCrazyGames(): Promise<void> {
-  const timeout = new Promise<void>((resolve) => setTimeout(resolve, 5000));
-  return Promise.race([setup().catch(() => undefined), timeout]);
+/** Connects to the SDK in the background, as soon as its script (index.html) has loaded. */
+export function initCrazyGames(): void {
+  const run = () => void setup().catch(() => undefined);
+  if (window.CrazyGames) run();
+  else document.getElementById("cg-sdk")?.addEventListener("load", run);
 }

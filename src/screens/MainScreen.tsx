@@ -8,6 +8,7 @@ export function MainScreen() {
         <button className="big sec" id="m-set">SETTINGS</button>
         <button className="big sec" id="m-multi">MULTIPLAYER</button>
       </div>
+      <div className="loading">Loading…</div>
     </div>
   );
 }

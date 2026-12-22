@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- CrazyGames SDK v3: must load before the game code -->
-    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
     <meta charset="utf-8" />
     <title>Mix-Strike</title>
     <meta
@@ -10,13 +8,21 @@
       content="Mix-Strike is a Counter-Strike-style first-person cube shooter that runs in the browser. Pick a map, a side and a mode (Team Fight or Deadly Fight), buy weapons and fight AI bots."
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- CrazyGames SDK v3: async, the game never waits for it (see src/engine/crazyGames.ts) -->
+    <script async id="cg-sdk" src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%AB%3C/text%3E%3C/svg%3E"
     />
   </head>
   <body class="paused">
-    <div id="root"></div>
+    <!-- shown until React has loaded -->
+    <div id="root">
+      <div style="position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: #101215; color: #ffb43a">
+        <h1 style="margin: 0; font: 900 clamp(44px, 9vw, 88px)/1 Impact, 'Arial Black', sans-serif; letter-spacing: 0.05em">MIX-STRIKE</h1>
+        <p style="font: 18px 'Segoe UI', system-ui, sans-serif; color: #bdc2ca">Loading…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

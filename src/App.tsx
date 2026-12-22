@@ -8,8 +8,9 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    initCrazyGames()
-      .then(loadEngine)
+    initCrazyGames();
+    loadEngine()
+      .then(() => document.body.classList.add("ready"))
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
