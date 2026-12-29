@@ -20,12 +20,13 @@ export const MAPS: Choice[] = [
   { value: 6, title: "Level 0", desc: "Endless yellow rooms, a maze" },
   { value: 7, title: "TDM Arena", desc: "Small and fast, two floors" },
   { value: 8, title: "Industry", desc: "Factory with bridges and roofs" },
+  { value: 9, title: "Hallwyl Museum", desc: "Palace rooms and a grand staircase" },
 ];
 
 export const MODES: Choice[] = [
   { value: 0, title: "Team fight", desc: "7 rounds, last team standing wins" },
   { value: 1, title: "Deadly fight", desc: "2 minutes, everyone against everyone" },
-  { value: 2, title: "Classic", desc: "plant the bomb, 4 maps" },
+  { value: 2, title: "Classic", desc: "plant the bomb, 5 maps" },
   { value: 3, title: "Gun Game", desc: "every 3 kills give you the next weapon" },
 ];
 
@@ -125,7 +126,7 @@ export const TIPS: ReadonlyArray<readonly [string, string]> = [
   ["Armor", "Leather blocks 25%, iron 45% and diamond 65% of all damage, until you die."],
   ["Picking things up", "Walk over dropped weapons, grenades and medkits to take them. Ammo is collected next to a body."],
   ["Moving on block maps", "On Ice Spikes and Taiwan you can jump up one block, but not two."],
-  ["Going upstairs", "TDM Arena and Industry have upper floors: take the ramps and stairs, or jump onto crates."],
+  ["Going upstairs", "TDM Arena and Industry have upper floors: take the ramps and stairs, or jump onto crates. In the Hallwyl Museum the grand staircase leads down to the lower hall."],
 ];
 
 /** [license, models] */
@@ -142,6 +143,7 @@ export const CREDITS: ReadonlyArray<readonly [string, readonly string[]]> = [
     "Among Us - Map \"The Skeld\" – Pablopcb",
     "LOWPOLY | FPS | TDM | GAME | MAP by ResoForge (map TDM Arena) – Space_One",
     "CoverFire Firing Industry lowpoly (map Industry, simplified) – 00amza",
+    "The Hallwyl Museum 1st Floor Combined (map Hallwyl Museum, simplified, gaps closed) – Thomas Flynn",
     "Bomb (simplified) – ibuuuoo",
     "Escape The Backrooms Hazmat – taggedk (simplified, red version is a recolor)",
     "among us (crewmate) – fnaf fan",
