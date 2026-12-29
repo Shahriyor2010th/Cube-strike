@@ -130,6 +130,9 @@
 .edit #guns:empty::before, .edit #hint:empty::before, .edit #bomb:empty::before { content: "SHOP"; }
 .edit #bomb:empty::before { content: "PLANT THE BOMB"; }
 .edit #guns:empty::before { content: "WEAPONS"; display: grid; place-items: center; width: 212px; height: 38px; background: #0008; border: 2px solid #fff4; border-radius: 4px; }
+:root[lang="ru"] .edit #hint:empty::before { content: "МАГАЗИН"; }
+:root[lang="ru"] .edit #bomb:empty::before { content: "ЗАЛОЖИТЬ БОМБУ"; }
+:root[lang="ru"] .edit #guns:empty::before { content: "ОРУЖИЕ"; }
 .edit #inv:empty::before { content: "$5000"; color: var(--green); font-size: 14px; }
 .edit.edit .off { opacity: .3 !important; outline: 2px dashed #fff; }
 .edit .picked { outline: 3px solid var(--ac); outline-offset: 3px; }
@@ -144,3 +147,8 @@
 #editor label { flex: 1; }
 #editor input { display: block; width: 100%; height: 26px; margin: 0; }
 .touch .keys > .big { grid-column: 1 / -1; }
+
+/* ---------- Russian words are longer ---------- */
+:root[lang="ru"] .touch #guns span { font-size: 7.5px; letter-spacing: -.3px; }
+:root[lang="ru"] .touch .tb small { font-size: 10px; letter-spacing: -.2px; }
+:root[lang="ru"] #editor .panel { width: 390px; }

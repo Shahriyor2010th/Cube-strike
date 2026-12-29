@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from "react";
 import { bindTouchControls } from "../touch/controls";
 import { applyLayout, loadLayout } from "../touch/layout";
+import { t } from "../i18n";
 
 /** [data-b, label for screen readers, icon path in a 24x24 box] */
 const BUTTONS: ReadonlyArray<readonly [string, string, string]> = [
@@ -32,15 +33,15 @@ function TouchControlsBase() {
       <div id="touch" ref={root}>
         <div id="stick"><i /></div>
         {BUTTONS.map(([id, label, icon]) => (
-          <div className="tbtn" data-b={id} role="button" aria-label={label} key={id}>
+          <div className="tbtn" data-b={id} role="button" aria-label={t(label)} key={id}>
             <svg viewBox="0 0 24 24"><path d={icon} /></svg>
           </div>
         ))}
       </div>
       <div id="rotate">
         <svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="44" rx="4" /><path d="M50 18c8 8 8 22 0 30M50 48v-8M50 48h8" /></svg>
-        <h1>Turn your phone</h1>
-        <p>Mix-Strike is played with the phone held sideways.</p>
+        <h1>{t("Turn your phone")}</h1>
+        <p>{t("Mix-Strike is played with the phone held sideways.")}</p>
       </div>
     </>
   );

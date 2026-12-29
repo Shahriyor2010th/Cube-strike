@@ -32,6 +32,8 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 .sub { font-size: 18px; color: var(--dim); }
 .col { display: flex; flex-direction: column; gap: 10px; width: min(320px, 80vw); }
 /* the menu is visible before the engine is ready (App.tsx sets body.ready) */
+.lang { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); padding: 8px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-weight: 600; cursor: pointer; }
+.lang:hover { border-color: var(--ac); }
 .loading { color: var(--dim); }
 .ready .loading { visibility: hidden; }
 body:not(.ready) #s-main button { opacity: .45; pointer-events: none; }

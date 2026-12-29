@@ -16,6 +16,7 @@ import {
   VOLUME,
 } from "../data/menuData";
 import { isTouch } from "../touch/device";
+import { t } from "../i18n";
 
 const TABS = ["Game", "Bots", "Controls", "How to play", "Credits"] as const;
 
@@ -26,54 +27,54 @@ export function SettingsScreen() {
   return (
     <div className="scr page" id="s-set">
       <header>
-        <h1>Settings</h1>
+        <h1>{t("Settings")}</h1>
       </header>
       <main className="split">
         <nav>
-          {TABS.map((t, i) => (
-            <button key={t} className={i === tab ? "on" : ""} onClick={() => setTab(i)}>{t}</button>
+          {TABS.map((name, i) => (
+            <button key={name} className={i === tab ? "on" : ""} onClick={() => setTab(i)}>{t(name)}</button>
           ))}
         </nav>
         <div className="pane">
           <section hidden={tab !== 0}>
             <label>
-              Your name
-              <input type="text" data-k="name" maxLength={14} defaultValue="You" />
+              {t("Your name")}
+              <input type="text" data-k="name" maxLength={14} defaultValue={t("You")} />
             </label>
             <RangeField s={SENSITIVITY} />
             <RangeField s={VOLUME} />
-            <label>Auto aim <input type="checkbox" data-k="aa" defaultChecked={isTouch} /></label>
-            <label>Damage teammates <input type="checkbox" data-k="ff" /></label>
+            <label>{t("Auto aim")} <input type="checkbox" data-k="aa" defaultChecked={isTouch} /></label>
+            <label>{t("Damage teammates")} <input type="checkbox" data-k="ff" /></label>
           </section>
 
           <section hidden={tab !== 1}>
-            <p>Changes here apply when you start a new match.</p>
+            <p>{t("Changes here apply when you start a new match.")}</p>
             <RangeField s={TERRORIST_BOTS} />
             <RangeField s={SF_BOTS} />
             <label>
-              Difficulty
+              {t("Difficulty")}
               <select data-k="diff" defaultValue={DEFAULT_DIFFICULTY}>
                 {DIFFICULTIES.map((d, i) => (
-                  <option value={i} key={d}>{d}</option>
+                  <option value={i} key={d}>{t(d)}</option>
                 ))}
               </select>
             </label>
-            <h2>Weapons bots may use</h2>
+            <h2>{t("Weapons bots may use")}</h2>
             <div className="checks">
               {BOT_WEAPONS.map((w, i) => (
                 <label key={w}>
-                  {w} <input type="checkbox" data-w={i} defaultChecked />
+                  {t(w)} <input type="checkbox" data-w={i} defaultChecked />
                 </label>
               ))}
             </div>
           </section>
 
           <section hidden={tab !== 2} className="keys">
-            {isTouch && <button className="big" onClick={() => setEditing(true)}>CUSTOMIZE BUTTONS</button>}
+            {isTouch && <button className="big" onClick={() => setEditing(true)}>{t("CUSTOMIZE BUTTONS")}</button>}
             {(isTouch ? HELP_TOUCH : HELP_KEYS).map(([key, what]) => (
               <div key={key}>
-                <kbd>{key}</kbd>
-                {what}
+                <kbd>{t(key)}</kbd>
+                {t(what)}
               </div>
             ))}
           </section>
@@ -81,8 +82,8 @@ export function SettingsScreen() {
           <section hidden={tab !== 3}>
             {TIPS.map(([title, text]) => (
               <div key={title}>
-                <h2>{title}</h2>
-                <p>{text}</p>
+                <h2>{t(title)}</h2>
+                <p>{t(text)}</p>
               </div>
             ))}
           </section>
@@ -90,10 +91,10 @@ export function SettingsScreen() {
           <section hidden={tab !== 4}>
             {CREDITS.map(([license, models]) => (
               <div key={license}>
-                <h2>{license}</h2>
+                <h2>{t(license)}</h2>
                 <ul>
                   {models.map((m) => (
-                    <li key={m}>{m}</li>
+                    <li key={m}>{t(m)}</li>
                   ))}
                 </ul>
               </div>
@@ -103,7 +104,7 @@ export function SettingsScreen() {
       </main>
       <footer>
         <div className="btns">
-          <button className="big back">DONE</button>
+          <button className="big back">{t("DONE")}</button>
         </div>
       </footer>
       {editing && createPortal(<ButtonEditor onClose={() => setEditing(false)} />, document.body)}

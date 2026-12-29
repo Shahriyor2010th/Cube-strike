@@ -1,14 +1,17 @@
+import { language, switchLanguage, t } from "../i18n";
+
 export function MainScreen() {
   return (
     <div className="scr" id="s-main" style={{ display: "flex" }}>
-      <h1 className="ttl">MIX-STRIKE</h1>
-      <div className="sub">Welcome to the mixed battles</div>
+      <h1 className="ttl">{t("MIX-STRIKE")}</h1>
+      <div className="sub">{t("Welcome to the mixed battles")}</div>
       <div className="col">
-        <button className="big" id="m-start">START</button>
-        <button className="big sec" id="m-set">SETTINGS</button>
-        <button className="big sec" id="m-multi">MULTIPLAYER</button>
+        <button className="big" id="m-start">{t("START")}</button>
+        <button className="big sec" id="m-set">{t("SETTINGS")}</button>
+        <button className="big sec" id="m-multi">{t("MULTIPLAYER")}</button>
       </div>
-      <div className="loading">Loading…</div>
+      <button className="lang" onClick={switchLanguage}>{language === "ru" ? "English" : "Русский"}</button>
+      <div className="loading">{t("Loading…")}</div>
     </div>
   );
 }
@@ -16,9 +19,9 @@ export function MainScreen() {
 export function MultiplayerScreen() {
   return (
     <div className="scr" id="s-multi">
-      <h1 className="ttl sm">MULTIPLAYER</h1>
-      <div className="sub">Coming soon!</div>
-      <button className="big sec back">BACK TO MAIN MENU</button>
+      <h1 className="ttl sm">{t("MULTIPLAYER")}</h1>
+      <div className="sub">{t("Coming soon!")}</div>
+      <button className="big sec back">{t("BACK TO MAIN MENU")}</button>
     </div>
   );
 }

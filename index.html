@@ -3,6 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <title>Mix-Strike</title>
+    <script>
+      // language: the player's own choice, else the browser's (texts are in src/i18n)
+      try { window.mixLang = localStorage.getItem("mix-strike-language"); } catch (e) { /* storage is blocked */ }
+      if (window.mixLang !== "ru" && window.mixLang !== "en") window.mixLang = /^ru\b/i.test(navigator.language) ? "ru" : "en";
+      document.documentElement.lang = window.mixLang;
+    </script>
+    <style>:root[lang="ru"] span[lang="en"], :root[lang="en"] span[lang="ru"] { display: none; }</style>
     <meta
       name="description"
       content="Mix-Strike is a Counter-Strike-style first-person cube shooter that runs in the browser. Pick a map, a side and a mode (Team Fight or Deadly Fight), buy weapons and fight AI bots."
@@ -19,8 +26,8 @@
     <!-- shown until React has loaded -->
     <div id="root">
       <div style="position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: #101215; color: #ffb43a">
-        <h1 style="margin: 0; font: 900 clamp(44px, 9vw, 88px)/1 Impact, 'Arial Black', sans-serif; letter-spacing: 0.05em">MIX-STRIKE</h1>
-        <p style="font: 18px 'Segoe UI', system-ui, sans-serif; color: #bdc2ca">Loading…</p>
+        <h1 style="margin: 0; font: 900 clamp(44px, 9vw, 88px)/1 Impact, 'Arial Black', sans-serif; letter-spacing: 0.05em"><span lang="en">MIX-STRIKE</span><span lang="ru">МИКС-СТРАЙК</span></h1>
+        <p style="font: 18px 'Segoe UI', system-ui, sans-serif; color: #bdc2ca"><span lang="en">Loading…</span><span lang="ru">Загрузка…</span></p>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

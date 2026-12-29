@@ -5,6 +5,7 @@ import { TouchControls } from "./components/TouchControls";
 import { initCrazyGames } from "./engine/crazyGames";
 import { loadEngine } from "./engine/loadEngine";
 import { isTouch } from "./touch/device";
+import { t } from "./i18n";
 
 export default function App() {
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +24,7 @@ export default function App() {
       <Menu />
       {error && (
         <pre style={{ position: "fixed", inset: 0, margin: 0, padding: 24, background: "#200", color: "#fcc", zIndex: 99, whiteSpace: "pre-wrap" }}>
-          Game failed to start: {error}
+          {t("Game failed to start: {0}", error)}
         </pre>
       )}
     </>

@@ -23,6 +23,7 @@ src/components/RangeField.tsx   slider setting row
 src/screens/*.tsx               main, multiplayer, start, settings, shop, pause, end screens
 src/data/menuData.ts            typed menu content (maps, modes, sides, bot weapons, key help, credits)
 src/engine/gameEngine.js        the game itself (3D scene, bots, weapons, shop, audio) - bundled build
+src/i18n/                       English and Russian texts (ru.ts: English text -> Russian text), used by the menus and the engine
 src/engine/loadEngine.ts        starts the engine exactly once after React has rendered
 src/styles/game.css             all styles
 ```

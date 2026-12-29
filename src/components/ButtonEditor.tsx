@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { applyLayout, defaultPlacement, elementOf, ITEMS, loadLayout, MAX_SIZE, MIN_OPACITY, MIN_SIZE, saveLayout, type Item, type Layout, type Placement } from "../touch/layout";
+import { t } from "../i18n";
 
 const PANEL_TOP = 116; // px, same as #editor .panel in touch.css
 const REACH = 12; // px around small buttons that still count as a hit
@@ -92,27 +93,27 @@ export function ButtonEditor({ onClose }: { onClose: () => void }) {
     <div id="editor" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       <div className="panel" style={{ transform: `translate(calc(-50% + ${panel.x}px), ${panel.y}px)` }} onPointerDown={(e) => e.stopPropagation()}>
         <div className="line">
-          <span className="grip" onPointerDown={panelDown}>⠿ {item.label}</span>
-          <button className={mode === "play" ? "on" : ""} onClick={() => show("play")}>Playing</button>
-          <button className={mode === "watch" ? "on" : ""} onClick={() => show("watch")}>Watching</button>
+          <span className="grip" onPointerDown={panelDown}>⠿ {t(item.label)}</span>
+          <button className={mode === "play" ? "on" : ""} onClick={() => show("play")}>{t("Playing")}</button>
+          <button className={mode === "watch" ? "on" : ""} onClick={() => show("watch")}>{t("Watching")}</button>
         </div>
         <div className="line">
           <label>
-            Size {Math.round(place.size * 100)}%
+            {t("Size {0}%", Math.round(place.size * 100))}
             <input type="range" min={MIN_SIZE} max={MAX_SIZE} step={0.05} value={place.size}
               onChange={(e) => change(picked, { ...(place.x === undefined && centerOf(item)), size: +e.target.value })} />
           </label>
           <label>
-            Opacity {Math.round(place.opacity * 100)}%
+            {t("Opacity {0}%", Math.round(place.opacity * 100))}
             <input type="range" min={MIN_OPACITY} max={1} step={0.05} value={place.opacity} onChange={(e) => change(picked, { opacity: +e.target.value })} />
           </label>
         </div>
         <div className="line">
-          <button disabled={item.required} onClick={() => change(picked, { hidden: !place.hidden })}>{place.hidden ? "Show" : "Hide"}</button>
-          <button onClick={() => setLayout((l) => ({ ...l, [picked]: defaultPlacement(picked) }))}>Reset</button>
-          <button onClick={() => setLayout(Object.fromEntries(ITEMS.map((i) => [i.id, defaultPlacement(i.id)])))}>Reset all</button>
-          <button onClick={onClose}>Cancel</button>
-          <button className="save" onClick={save}>Save</button>
+          <button disabled={item.required} onClick={() => change(picked, { hidden: !place.hidden })}>{t(place.hidden ? "Show" : "Hide")}</button>
+          <button onClick={() => setLayout((l) => ({ ...l, [picked]: defaultPlacement(picked) }))}>{t("Reset")}</button>
+          <button onClick={() => setLayout(Object.fromEntries(ITEMS.map((i) => [i.id, defaultPlacement(i.id)])))}>{t("Reset all")}</button>
+          <button onClick={onClose}>{t("Cancel")}</button>
+          <button className="save" onClick={save}>{t("Save")}</button>
         </div>
       </div>
     </div>

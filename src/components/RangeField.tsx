@@ -1,9 +1,10 @@
 import type { RangeSetting } from "../data/menuData";
+import { t } from "../i18n";
 
 export function RangeField({ s }: { s: RangeSetting }) {
   return (
     <label>
-      {s.label}
+      {t(s.label)}
       <span>
         <b id={`v-${s.key}`}>{s.value}</b>
         {s.suffix}

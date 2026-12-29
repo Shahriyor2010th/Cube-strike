@@ -1,4 +1,5 @@
 import type { Choice } from "../data/menuData";
+import { t } from "../i18n";
 
 interface CardsProps {
   id: string;
@@ -11,8 +12,8 @@ export function Cards({ id, choices }: CardsProps) {
     <div className="cards" id={id}>
       {choices.map((c) => (
         <div className="card" data-v={c.value} key={c.value}>
-          <b>{c.title}</b>
-          <small>{c.desc}</small>
+          <b>{t(c.title)}</b>
+          <small>{t(c.desc)}</small>
         </div>
       ))}
     </div>

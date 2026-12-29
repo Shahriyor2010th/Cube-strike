@@ -1,9 +1,11 @@
+import { t } from "../i18n";
+
 /** The engine fills the category sidebar (#shopnav) and the items of the open category (#shopgrid). */
 export function ShopScreen() {
   return (
     <div className="scr page" id="s-shop">
       <header className="row">
-        <h1>Shop</h1>
+        <h1>{t("Shop")}</h1>
         <span id="shopt" />
         <b id="money" />
       </header>
@@ -14,7 +16,7 @@ export function ShopScreen() {
       <footer>
         <div id="shopmsg" />
         <div className="btns">
-          <button className="big" id="shopdone">PLAY</button>
+          <button className="big" id="shopdone">{t("PLAY")}</button>
         </div>
       </footer>
     </div>
@@ -24,15 +26,15 @@ export function ShopScreen() {
 export function PauseScreen() {
   return (
     <div className="scr" id="s-pause">
-      <h1 className="ttl">PAUSED</h1>
-      <div className="sub">Match in progress</div>
+      <h1 className="ttl">{t("PAUSED")}</h1>
+      <div className="sub">{t("Match in progress")}</div>
       <div id="p-note">{"\u00a0"}</div>
       <div className="col">
-        <button className="big" id="p-res">RESUME</button>
-        <button className="big sec" id="p-set">SETTINGS</button>
-        <button className="big sec" id="p-new">NEW MATCH</button>
-        <button className="big sec" id="p-side">CHANGE SIDE</button>
-        <button className="big sec" id="p-main">MAIN MENU</button>
+        <button className="big" id="p-res">{t("RESUME")}</button>
+        <button className="big sec" id="p-set">{t("SETTINGS")}</button>
+        <button className="big sec" id="p-new">{t("NEW MATCH")}</button>
+        <button className="big sec" id="p-side">{t("CHANGE SIDE")}</button>
+        <button className="big sec" id="p-main">{t("MAIN MENU")}</button>
       </div>
     </div>
   );
@@ -45,8 +47,8 @@ export function EndScreen() {
       <div className="sub" id="res2" />
       <div id="endb" />
       <div className="col">
-        <button className="big" id="e-again">PLAY AGAIN</button>
-        <button className="big sec" id="e-main">MAIN MENU</button>
+        <button className="big" id="e-again">{t("PLAY AGAIN")}</button>
+        <button className="big sec" id="e-main">{t("MAIN MENU")}</button>
       </div>
     </div>
   );

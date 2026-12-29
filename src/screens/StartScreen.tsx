@@ -1,29 +1,30 @@
 import { Cards } from "../components/Cards";
 import { COLORS, MAPS, MODES, SIDES } from "../data/menuData";
+import { t } from "../i18n";
 
 /** Step 1: map cards, with the game mode select under them. */
 export function StartScreen() {
   return (
     <div className="scr page" id="s-start">
       <header>
-        <small>Step 1 of 2</small>
-        <h1>Choose a map</h1>
+        <small>{t("Step 1 of 2")}</small>
+        <h1>{t("Choose a map")}</h1>
       </header>
       <main>
         <Cards id="maps" choices={MAPS} />
       </main>
       <footer>
         <label className="mode">
-          Game mode
+          {t("Game mode")}
           <select id="mode" defaultValue={0}>
             {MODES.map((m) => (
-              <option value={m.value} key={m.value}>{`${m.title} – ${m.desc}`}</option>
+              <option value={m.value} key={m.value}>{`${t(m.title)} – ${t(m.desc)}`}</option>
             ))}
           </select>
         </label>
         <div className="btns">
-          <button className="big sec back">BACK</button>
-          <button className="big" id="b-next">NEXT</button>
+          <button className="big sec back">{t("BACK")}</button>
+          <button className="big" id="b-next">{t("NEXT")}</button>
         </div>
       </footer>
     </div>
@@ -43,21 +44,21 @@ function Side({ side }: SideProps) {
   ];
   return (
     <section className={`side t${side.value}`}>
-      <h2>{side.title}</h2>
+      <h2>{t(side.title)}</h2>
       <div className="chars">
         {characters.map(([title, desc], i) => (
           <button className="card" data-v={side.value} data-ch={i} key={title}>
             <img alt="" />
-            <b>{title}</b>
-            <small className={desc ? undefined : "cn"}>{desc}</small>
+            <b>{t(title)}</b>
+            <small className={desc ? undefined : "cn"}>{desc && t(desc)}</small>
           </button>
         ))}
       </div>
       <div className="colors" data-v={side.value} hidden>
-        <p>Choose a color</p>
+        <p>{t("Choose a color")}</p>
         <div>
           {COLORS.map(([name, hex]) => (
-            <button title={name} aria-label={name} data-c={hex} style={{ background: `#${hex}` }} key={hex} />
+            <button title={t(name)} aria-label={t(name)} data-c={hex} style={{ background: `#${hex}` }} key={hex} />
           ))}
         </div>
       </div>
@@ -70,8 +71,8 @@ export function SideScreen() {
   return (
     <div className="scr page" id="s-side">
       <header>
-        <small>Step 2 of 2</small>
-        <h1>Choose your side and character</h1>
+        <small>{t("Step 2 of 2")}</small>
+        <h1>{t("Choose your side and character")}</h1>
         <p id="pick" />
       </header>
       <main>
@@ -82,15 +83,15 @@ export function SideScreen() {
         </div>
         <div className="spec">
           <button className="card" data-v={2}>
-            <b>Spectator</b>
-            <small>Just watch the bots fight</small>
+            <b>{t("Spectator")}</b>
+            <small>{t("Just watch the bots fight")}</small>
           </button>
         </div>
       </main>
       <footer>
         <div className="btns">
-          <button className="big sec" id="b-prev">BACK</button>
-          <button className="big" id="b-go">START GAME</button>
+          <button className="big sec" id="b-prev">{t("BACK")}</button>
+          <button className="big" id="b-go">{t("START GAME")}</button>
         </div>
       </footer>
     </div>
