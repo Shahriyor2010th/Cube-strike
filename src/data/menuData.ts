@@ -14,11 +14,15 @@ export const MAPS: Choice[] = [
   { value: 4, title: "The Skeld", desc: "Spaceship with many small rooms" },
   { value: 5, title: "Taiwan", desc: "Temple and crop fields" },
   { value: 6, title: "Level 0", desc: "Endless yellow rooms, a maze" },
+  { value: 7, title: "TDM Arena", desc: "Small and fast, two floors" },
+  { value: 8, title: "Industry", desc: "Factory with bridges and roofs" },
 ];
 
 export const MODES: Choice[] = [
   { value: 0, title: "Team fight", desc: "7 rounds, last team standing wins" },
   { value: 1, title: "Deadly fight", desc: "2 minutes, everyone against everyone" },
+  { value: 2, title: "Classic", desc: "plant the bomb, 4 maps" },
+  { value: 3, title: "Gun Game", desc: "every 3 kills give you the next weapon" },
 ];
 
 /** value = team number in the engine; hazmat = suit color of that team */
@@ -81,6 +85,7 @@ export const HELP_KEYS: ReadonlyArray<readonly [string, string]> = [
   ["G", "Drop weapon"],
   ["H", "Use medkit"],
   ["B", "Shop"],
+  ["E", "Plant the bomb (Classic)"],
   ["Tab", "Scoreboard"],
   ["Esc", "Pause"],
 ];
@@ -88,12 +93,15 @@ export const HELP_KEYS: ReadonlyArray<readonly [string, string]> = [
 /** [title, text] */
 export const TIPS: ReadonlyArray<readonly [string, string]> = [
   ["Goal", "Team fight: the last team standing wins the round, 7 rounds in total. Deadly fight: everyone is your enemy, and every kill heals you."],
+  ["Classic mode", "One random terrorist carries the bomb and plants it at A or B. Planting takes 4 seconds, and the bomb explodes 22 seconds later. Special Forces win by stopping the terrorists or when the 3 minutes run out. A dropped bomb can be picked up by any terrorist."],
+  ["Gun Game", "Everyone is your enemy and starts with the UZI Pro. Every 3 kills give you the next of 12 weapons. The last one is the katana: the first player to get a katana kill wins. There is no shop, and spare ammo never runs out. After 20 minutes the highest level wins."],
   ["Shop", "Press B in the first 15 seconds of a round. Win rounds and get kills to earn money."],
   ["Weapons", "You carry one main weapon, one pistol and the katana. Buying another one drops the old one. Headshots deal double damage."],
   ["Ammo", "Rifle ammo fits the AK-47, AN-94, KelTec RFB, UZI Pro and Minigun. AWM ammo also fits the Sniper Rifle. Pistol ammo fits all pistols."],
   ["Armor", "Leather blocks 25%, iron 45% and diamond 65% of all damage, until you die."],
   ["Picking things up", "Walk over dropped weapons, grenades and medkits to take them. Ammo is collected next to a body."],
   ["Moving on block maps", "On Ice Spikes and Taiwan you can jump up one block, but not two."],
+  ["Going upstairs", "TDM Arena and Industry have upper floors: take the ramps and stairs, or jump onto crates."],
 ];
 
 /** [license, models] */
@@ -108,6 +116,9 @@ export const CREDITS: ReadonlyArray<readonly [string, readonly string[]]> = [
     "[Minecraft] Desert Eagle – PENcraft",
     "Minecraft Diamond Armor – TNT3412 (iron and leather are recolors)",
     "Among Us - Map \"The Skeld\" – Pablopcb",
+    "LOWPOLY | FPS | TDM | GAME | MAP by ResoForge (map TDM Arena) – Space_One",
+    "CoverFire Firing Industry lowpoly (map Industry, simplified) – 00amza",
+    "Bomb (simplified) – ibuuuoo",
     "Escape The Backrooms Hazmat – taggedk (simplified, red version is a recolor)",
     "among us (crewmate) – fnaf fan",
     "U.S. Soldier – samkoque (the terrorist look is a recolored adaptation)",

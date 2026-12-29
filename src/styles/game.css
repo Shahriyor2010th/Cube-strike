@@ -68,6 +68,7 @@ input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(-
 .card small { color: var(--dim); font-size: 14px; }
 .card:hover { border-color: #7b8492; }
 .card.sel { border-color: var(--ac); background: #3a2f18; }
+.card.off { opacity: .3; pointer-events: none; }
 .card.sel b::after { content: " ✓"; color: var(--ac); }
 
 /* side page: two teams next to each other, spectator below */
@@ -148,16 +149,25 @@ body.paused .h { opacity: 0; }
 #hp { left: 20px; }
 #wp { right: 20px; text-align: right; }
 #wp small { display: block; font-size: 15px; color: var(--ac); }
-#inv { left: 20px; bottom: 80px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; font-size: 15px; }
+#inv { left: 20px; bottom: 80px; }
 #inv > b { font-size: 22px; color: var(--green); }
-#inv kbd { margin-right: 7px; }
+/* what you carry, with the keys */
+#guns { left: 10px; top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 13px; }
+#guns div { display: flex; align-items: center; gap: 5px; padding: 2px 7px 2px 3px; background: #0008; border-left: 3px solid transparent; border-radius: 4px; }
+#guns div.on { background: #000c; border-color: var(--ac); color: var(--ac); }
+#guns kbd { min-width: 20px; padding: 0 4px; font-size: 12px; }
+#guns img { width: 44px; height: 24px; object-fit: cover; filter: brightness(1.5); }
 #cross { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 26px; font-weight: 400; color: #fff; }
 #cross.hit { color: var(--red); }
 #msg { left: 50%; top: 36%; transform: translate(-50%); width: max-content; max-width: 90vw; font-size: 30px; text-align: center; }
 #hint, #spec { left: 50%; transform: translate(-50%); width: max-content; max-width: 90vw; font-size: 16px; text-align: center; }
 #hint { top: 108px; padding: 5px 14px; background: #000b; border-radius: 6px; color: var(--ac); }
 #spec { bottom: 64px; padding: 6px 14px; background: #000b; border-radius: 6px; }
-#hint:empty, #spec:empty { display: none; }
+#hint:empty, #spec:empty, #bomb:empty { display: none; }
+#bomb { left: 50%; bottom: 20px; transform: translate(-50%); min-width: 230px; padding: 9px 18px; background: #000b; border-radius: 6px; font-size: 20px; text-align: center; }
+#bomb small { font-size: 15px; color: var(--ac); }
+#bomb > i { display: block; height: 8px; margin-top: 8px; background: #fff3; border-radius: 4px; overflow: hidden; }
+#bomb > i > i { display: block; height: 100%; background: var(--ac); }
 #mini { right: 14px; top: 14px; width: 150px; height: 150px; border: 2px solid var(--line); border-radius: 6px; }
 #feed { right: 14px; top: 176px; font-size: 15px; text-align: right; }
 #feed div { width: fit-content; margin: 0 0 4px auto; padding: 3px 10px; background: #000b; border-radius: 4px; }
@@ -220,4 +230,7 @@ body.paused .h { opacity: 0; }
   .spec { margin-top: 8px; padding-top: 8px; }
   .card img, .item img { height: 78px; margin-bottom: 4px; object-fit: contain; }
   .chars .card img { height: 78px; object-fit: cover; }
+}
+@media (max-width: 860px) {
+  #guns { top: 100px; }
 }

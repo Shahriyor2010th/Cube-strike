@@ -17,8 +17,10 @@ function HudBase() {
       <div id="tab" />
       <canvas id="mini" className="h" width={150} height={150} />
       <div id="inv" className="h" />
+      <div id="guns" className="h" />
       <div id="hint" className="h" />
       <div id="spec" className="h" />
+      <div id="bomb" className="h" />
       <div id="fb" />
       <div id="msg" className="h" />
     </>
