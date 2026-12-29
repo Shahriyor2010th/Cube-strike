@@ -57,7 +57,7 @@ export interface RangeSetting {
   suffix?: string;
 }
 
-export const SENSITIVITY: RangeSetting = { key: "sens", label: "Mouse sensitivity", min: 30, max: 250, value: 100, suffix: "%" };
+export const SENSITIVITY: RangeSetting = { key: "sens", label: "Look sensitivity", min: 30, max: 250, value: 100, suffix: "%" };
 export const VOLUME: RangeSetting = { key: "vol", label: "Volume", min: 0, max: 100, value: 80, suffix: "%" };
 export const TERRORIST_BOTS: RangeSetting = { key: "nt", label: "Terrorist bots", min: 0, max: 20, value: 4 };
 export const SF_BOTS: RangeSetting = { key: "ns", label: "Special Forces bots", min: 0, max: 20, value: 4 };
@@ -88,6 +88,24 @@ export const HELP_KEYS: ReadonlyArray<readonly [string, string]> = [
   ["E", "Plant the bomb (Classic)"],
   ["Tab", "Scoreboard"],
   ["Esc", "Pause"],
+];
+
+/** Shown instead of HELP_KEYS on phones and tablets */
+export const HELP_TOUCH: ReadonlyArray<readonly [string, string]> = [
+  ["Left side", "Slide your thumb to move, a small push walks slowly"],
+  ["Right side", "Slide to look around, also while holding a button"],
+  ["Fire", "Shoot, or throw the grenade in your hand"],
+  ["Aim", "Tap to aim, tap again to stop"],
+  ["Jump", "Jump"],
+  ["Crouch", "Tap to crouch, tap again to stand up"],
+  ["Weapon row", "Tap a weapon, grenade or medkit to use it"],
+  ["Reload", "Reload"],
+  ["Two arrows", "Last weapon"],
+  ["Down arrow", "Drop weapon"],
+  ["Shop", "Tap the text at the top while it is open"],
+  ["Plant", "Tap the text at the bottom (Classic)"],
+  ["Three lines", "Scoreboard, tap again to close"],
+  ["Two bars", "Pause"],
 ];
 
 /** [title, text] */

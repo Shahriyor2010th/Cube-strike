@@ -6,12 +6,14 @@ import {
   DEFAULT_DIFFICULTY,
   DIFFICULTIES,
   HELP_KEYS,
+  HELP_TOUCH,
   SENSITIVITY,
   SF_BOTS,
   TERRORIST_BOTS,
   TIPS,
   VOLUME,
 } from "../data/menuData";
+import { isTouch } from "../touch/device";
 
 const TABS = ["Game", "Bots", "Controls", "How to play", "Credits"] as const;
 
@@ -37,7 +39,7 @@ export function SettingsScreen() {
             </label>
             <RangeField s={SENSITIVITY} />
             <RangeField s={VOLUME} />
-            <label>Auto aim <input type="checkbox" data-k="aa" /></label>
+            <label>Auto aim <input type="checkbox" data-k="aa" defaultChecked={isTouch} /></label>
             <label>Damage teammates <input type="checkbox" data-k="ff" /></label>
           </section>
 
@@ -64,7 +66,7 @@ export function SettingsScreen() {
           </section>
 
           <section hidden={tab !== 2} className="keys">
-            {HELP_KEYS.map(([key, what]) => (
+            {(isTouch ? HELP_TOUCH : HELP_KEYS).map(([key, what]) => (
               <div key={key}>
                 <kbd>{key}</kbd>
                 {what}

@@ -155,6 +155,7 @@ body.paused .h { opacity: 0; }
 #guns { left: 10px; top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 13px; }
 #guns div { display: flex; align-items: center; gap: 5px; padding: 2px 7px 2px 3px; background: #0008; border-left: 3px solid transparent; border-radius: 4px; }
 #guns div.on { background: #000c; border-color: var(--ac); color: var(--ac); }
+#guns em { font-style: normal; }
 #guns kbd { min-width: 20px; padding: 0 4px; font-size: 12px; }
 #guns img { width: 44px; height: 24px; object-fit: cover; filter: brightness(1.5); }
 #cross { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 26px; font-weight: 400; color: #fff; }

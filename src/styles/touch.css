@@ -1,0 +1,106 @@
+/* Phones and tablets (body.touch, set by src/touch/device.ts). Laptops never use these rules. */
+#touch, #rotate { display: none; }
+
+.touch { -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none;
+  --l: max(10px, env(safe-area-inset-left)); --r: max(10px, env(safe-area-inset-right)); --b: max(10px, env(safe-area-inset-bottom)); }
+.touch input[type=text] { -webkit-user-select: text; }
+
+/* ---------- controls ---------- */
+.touch:not(.paused) #touch { display: block; position: fixed; inset: 0; z-index: 1; touch-action: none; }
+.tbtn, #stick { position: absolute; display: grid; place-items: center; border-radius: 50%; background: #0005; border: 2px solid #fff6; will-change: transform; }
+.tbtn { width: var(--s); height: var(--s); }
+.tbtn::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; } /* bigger than it looks */
+.tbtn svg { width: 52%; height: 52%; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tbtn.on { background: #ffb43a99; border-color: var(--ac); }
+#stick { left: calc(var(--l) + 22px); bottom: calc(var(--b) + 18px); width: 116px; height: 116px; opacity: .55; pointer-events: none; }
+#stick.on { opacity: .9; }
+#stick i { width: 50px; height: 50px; border-radius: 50%; background: #fff8; will-change: transform; }
+
+[data-b=fire] { --s: 76px; right: calc(var(--r) + 64px); bottom: calc(var(--b) + 44px); background: #e24b3a99; }
+[data-b=jump] { --s: 54px; right: var(--r); bottom: calc(var(--b) + 4px); }
+[data-b=aim] { --s: 54px; right: var(--r); bottom: calc(var(--b) + 76px); }
+[data-b=crouch] { --s: 46px; right: calc(var(--r) + 150px); bottom: calc(var(--b) + 10px); }
+[data-b=reload] { --s: 44px; right: calc(var(--r) + 154px); bottom: calc(var(--b) + 74px); }
+[data-b=last] { --s: 38px; right: calc(var(--r) + 112px); bottom: calc(var(--b) + 134px); }
+[data-b=drop] { --s: 38px; right: calc(var(--r) + 60px); bottom: calc(var(--b) + 140px); }
+[data-b=pause] { --s: 36px; left: var(--l); top: 8px; }
+[data-b=score] { --s: 36px; left: calc(var(--l) + 46px); top: 8px; }
+[data-b=next] { --s: 58px; right: calc(var(--r) + 8px); bottom: calc(var(--b) + 8px); }
+[data-b=view] { --s: 58px; right: calc(var(--r) + 82px); bottom: calc(var(--b) + 8px); }
+[data-b=up] { --s: 48px; right: calc(var(--r) + 13px); bottom: calc(var(--b) + 146px); }
+[data-b=down] { --s: 48px; right: calc(var(--r) + 13px); bottom: calc(var(--b) + 84px); }
+
+/* only the buttons that do something right now */
+[data-b=next], [data-b=view], [data-b=up], [data-b=down] { display: none; }
+[data-play~=dead] .tbtn { display: none; }
+[data-play~=dead] :is([data-b=next], [data-b=view], [data-b=pause], [data-b=score]), [data-play~=fly] :is([data-b=up], [data-b=down]) { display: grid; }
+[data-play~=gg] :is([data-b=last], [data-b=drop]) { display: none; }
+
+/* ---------- HUD ---------- */
+.touch :is(#hp, #inv, #wp) { bottom: auto; padding: 0; background: none; font-size: 17px; }
+.touch #hp { left: var(--l); top: 50px; }
+.touch #inv { left: var(--l); top: 71px; }
+.touch #inv > b { font-size: 14px; }
+.touch #wp { right: calc(var(--r) + 160px); bottom: calc(var(--b) + 130px); font-size: 20px; }
+.touch #wp small { font-size: 11px; }
+.touch #tab { pointer-events: none; }
+.touch #mini { top: 8px; right: var(--r); width: 96px; height: 96px; }
+.touch #feed { top: 110px; right: var(--r); font-size: 11px; }
+.touch #feed div { padding: 1px 7px; margin-bottom: 2px; }
+.touch #feed div:nth-child(n + 3) { display: none; }
+.touch #msg { top: 27%; font-size: 20px; }
+.touch #cross { font-size: 22px; }
+
+.touch #score { left: 50%; transform: translate(-50%); }
+.touch .tb { min-width: 0; padding: 2px 10px; gap: 8px; border-bottom-width: 3px; }
+.touch .tb small { display: block; max-width: 74px; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+.touch .tb b { font-size: 19px; }
+.touch #tm { padding: 2px 10px; font-size: 18px; border-bottom-width: 3px; }
+.touch #tm small { font-size: 10px; }
+.touch #kd { padding: 0 10px; font-size: 11px; }
+
+/* weapon row: tap to use */
+.touch #guns { left: calc(var(--l) + 146px); right: calc(var(--r) + 204px); top: auto; bottom: var(--b); flex-direction: row; justify-content: center; gap: 4px; }
+.touch #guns div { position: relative; justify-content: center; flex: 0 1 50px; min-width: 0; height: 38px; padding: 0; border: 2px solid #fff4; pointer-events: auto; touch-action: none; }
+.touch #guns div.on { border-color: var(--ac); }
+.touch #guns kbd { display: none; }
+.touch #guns span { position: absolute; inset: auto 0 0; overflow: hidden; font-size: 9px; line-height: 11px; text-align: center; white-space: nowrap; }
+.touch #guns img { width: 84%; height: 23px; margin-bottom: 9px; }
+
+/* texts that are buttons */
+.touch :is(#hint, #bomb) { pointer-events: auto; touch-action: none; }
+.touch #hint { top: 72px; padding: 8px 20px; background: #000a; border: 2px solid var(--ac); font-size: 14px; }
+.touch #bomb { bottom: calc(var(--b) + 48px); min-width: 0; padding: 8px 16px; font-size: 15px; border: 2px solid var(--ac); }
+.touch #bomb:has(> small:only-child) { padding: 3px 10px; border: 0; background: #0007; pointer-events: none; }
+.touch #bomb small { font-size: 12px; }
+.touch[data-play~=dead] #wp { display: none; }
+.touch #spec { bottom: var(--b); font-size: 13px; }
+
+/* ---------- turn your phone ---------- */
+@media (orientation: portrait) {
+  .touch #rotate { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; padding: 24px; background: var(--bg); text-align: center; }
+}
+#rotate svg { width: 120px; fill: none; stroke: var(--ac); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#rotate svg rect { transform-origin: 32px 30px; animation: turn 2.4s ease-in-out infinite; }
+#rotate h1 { margin: 16px 0 4px; font-size: 28px; }
+#rotate p { margin: 0; color: var(--dim); }
+@keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
+/* ---------- menus ---------- */
+.touch .scr { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.touch :is(main, .pane, .split nav, #menu, #endb) { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.touch #menu .page > header small { display: none; }
+.touch .chars .card b { font-size: 14px; }
+.touch .chars .card small { font-size: 11px; }
+@media (max-height: 460px) {
+  .touch .side { padding: 6px 8px; }
+  .touch .side h2 { margin-bottom: 4px; font-size: 16px; }
+  .touch .chars .card { padding: 5px; }
+  .touch .chars .card img { height: 66px; }
+}
+.touch #guns em { position: absolute; top: -1px; right: 3px; font-size: 11px; }
+.touch[data-play~=gg] #guns div { flex-basis: 84px; }
+.touch .keys kbd { flex: none; }
+.touch :is(#s-pause, #s-end) .col { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 90vw); }
+.touch #s-pause .col > :first-child { grid-column: 1 / 3; }
+.touch #endb { max-height: 38vh; }
