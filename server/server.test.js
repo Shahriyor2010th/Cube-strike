@@ -9,9 +9,9 @@ let server;
 /** A small player: commands, and waiting for the next message of a kind. */
 class Player {
   got = [];
-  static async open(name) {
+  static async open(name, ip = "10.0.0.1") {
     const p = new Player();
-    p.ws = new WebSocket(`ws://localhost:${PORT}`);
+    p.ws = new WebSocket(`ws://localhost:${PORT}`, { headers: { "cf-connecting-ip": ip } });
     p.ws.on("message", (d, bin) => p.got.push(bin ? { bin: d } : d.toString()[0] === "{" ? JSON.parse(d) : { text: d.toString() }));
     await new Promise((r, j) => p.ws.on("open", r).on("error", j));
     p.do({ a: "name", name });
@@ -61,7 +61,7 @@ test("private room: only with the right code, never in the list", async () => {
 });
 
 test("public room: list, messages, new host", async () => {
-  const [a, b, c] = await Promise.all(["Ann", "Bob", "Cid"].map(Player.open));
+  const [a, b, c] = await Promise.all(["Ann", "Bob", "Cid"].map((name) => Player.open(name)));
   a.do({ a: "create", public: true });
   const { me: idA } = await a.answer("created");
   a.do({ a: "started", map: 1, mode: 0 });
@@ -100,4 +100,81 @@ test("a full room lets nobody in", async () => {
   all[10].do({ a: "join", code: "99999999" });
   assert.match((await all[10].answer("error")).error, /full/);
   all.forEach((p) => p.ws.close());
+});
+
+/* ---------- attacks: the server has to survive all of them ---------- */
+
+const closed = (p) => new Promise((r) => (p.ws.readyState === 3 ? r(true) : p.ws.on("close", () => r(true))));
+const alive = async () => {
+  const p = await Player.open("Check", "10.9.9.9");
+  await p.answer("rooms");
+  p.ws.close();
+};
+
+test("broken messages do not stop the server", async () => {
+  const bad = { toString: 1, valueOf: 1 };
+  const messages = [
+    { a: "name", name: bad }, { a: "create", public: true }, { a: "started", map: bad, mode: bad }, { a: "join", id: bad },
+    { a: "join", code: bad }, { a: "create", code: bad }, { a: "__proto__" }, { a: "constructor" }, { a: bad }, "{", "{}", "|", "0|", "", "x".repeat(20_000),
+    Buffer.alloc(0), Buffer.alloc(1), Buffer.alloc(9000),
+  ];
+  for (const m of messages) {
+    const p = await Player.open("Bad", "10.0.1." + messages.indexOf(m));
+    p.do({ a: "create", public: true });
+    p.do(m);
+    p.do({ a: "leave" });
+    await new Promise((r) => setTimeout(r, 10));
+    p.ws.terminate();
+  }
+  const big = await Player.open("Big", "10.0.2.1");
+  big.do("x".repeat(100_000));
+  await closed(big);
+  await alive();
+});
+
+test("one address cannot take all places", async () => {
+  const results = await Promise.allSettled(Array.from({ length: 60 }, (_, i) => Player.open(`F${i}`, "10.0.3.1")));
+  const open = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+  assert.equal(open.length, 15);
+  await alive(); // others still get in
+  for (const p of open.slice(0, 5)) {
+    p.do({ a: "create", public: true });
+    await p.next((m) => m.a === "created" || m.a === "error");
+  }
+  open[5].do({ a: "create", public: true });
+  assert.match((await open[5].answer("error")).error, /full/);
+  open.forEach((p) => p.ws.close());
+  await assert.rejects(Player.open("Again", "10.0.3.1"), /429/);
+});
+
+test("addresses of one IPv6 network count together", async () => {
+  const results = await Promise.allSettled(Array.from({ length: 30 }, (_, i) => Player.open(`V${i}`, `2001:db8:1:2::${i + 1}`)));
+  const open = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+  assert.equal(open.length, 15);
+  open.forEach((p) => p.ws.close());
+});
+
+test("a player who floods is thrown out, a normal match goes on", async () => {
+  const [host, guest, flood] = await Promise.all([Player.open("Host", "10.0.4.1"), Player.open("Guest", "10.0.4.2"), Player.open("Flood", "10.0.4.3")]);
+  host.do({ a: "create", public: false, code: "5555555" });
+  await host.answer("created");
+  host.do({ a: "started", map: 0, mode: 0 });
+  for (const p of [guest, flood]) {
+    p.do({ a: "join", code: "5555555" });
+    await p.answer("joined");
+    p.do({ a: "playing" });
+  }
+  // a real match: 15 texts and 15 movement messages a second
+  let sent = 0;
+  const match = setInterval(() => (sent++, host.do("0|[]"), host.do(Buffer.alloc(320)), guest.do("[]"), guest.do(Buffer.alloc(16))), 66);
+  const gone = closed(flood);
+  for (let i = 0; i < 5000 && flood.ws.readyState === 1; i++) flood.do("[]");
+  assert.ok(await gone);
+  await host.answer("left");
+  await new Promise((r) => setTimeout(r, 6000));
+  clearInterval(match);
+  assert.equal(host.ws.readyState, 1);
+  assert.equal(guest.ws.readyState, 1);
+  assert.ok(guest.got.filter((m) => m.bin).length > sent - 5);
+  [host, guest].forEach((p) => p.ws.close());
 });

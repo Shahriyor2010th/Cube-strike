@@ -12,33 +12,47 @@
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
+import {
+  Counter, MAX_BYTES_PER_DAY, MAX_CONNECTIONS, MAX_CONNECTS_PER_MINUTE, MAX_PER_IP, MAX_ROOMS_PER_IP, MAX_WRONG_CODES,
+  WRONG_CODE_TIME, addressOf, playerBudget,
+} from "./limits.js";
 
 const PORT = process.env.PORT ?? 8787;
 const MAX_PLAYERS = 10;
-const MAX_ROOMS = 200;
-const MAX_PER_IP = 40;
-const MAX_WRONG_CODES = 30; // per address in WRONG_CODE_TIME
-const WRONG_CODE_TIME = 10 * 60_000;
-const MAX_MESSAGES = 200; // per second
+const MAX_ROOMS = 100;
+const MAX_LISTED = 50;
+const MAX_MOVES = 2048; // bytes in one movement message
 const MAX_QUEUE = 64 * 1024; // a slow player skips movement updates above this
+const MAX_BACKLOG = 1024 * 1024; // and is disconnected above this
+const LOBBY_TIME = 15 * 60_000; // without a running match
 const HOST_SILENCE = 8_000;
 const PLAYER_SILENCE = 120_000;
 
 const players = new Set();
 const rooms = new Map(); // id -> room
-const wrongCodes = new Map(); // address -> number of wrong codes
+const wrongCodes = new Counter(WRONG_CODE_TIME);
+const connects = new Counter(60_000);
 let nextPlayer = 1;
+let bytesToday = 0;
 
-const send = (player, message) => player.ws.readyState === 1 && player.ws.send(JSON.stringify(message));
+/** Everything that leaves the server goes through here. */
+function deliver({ ws }, data) {
+  if (ws.readyState !== 1) return;
+  if (ws.bufferedAmount > MAX_BACKLOG) return ws.terminate();
+  bytesToday += data.length;
+  ws.send(data);
+}
+const send = (player, message) => deliver(player, JSON.stringify(message));
 const fail = (player, error) => send(player, { a: "error", error });
 const cleanName = (name) =>
-  String(name ?? "").replace(/[^\p{L}\p{N} _.\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 14);
+  (typeof name === "string" ? name : "").slice(0, 100).replace(/[^\p{L}\p{N} _.\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 14);
 
 /* ---------- list of public rooms ---------- */
 
 const publicRooms = () =>
   [...rooms.values()]
     .filter((r) => r.public && r.started)
+    .slice(-MAX_LISTED)
     .map((r) => ({ id: r.id, name: r.host.name, map: r.map, mode: r.mode, players: r.players.size, max: MAX_PLAYERS }));
 
 let listTimer = null;
@@ -47,7 +61,7 @@ function listChanged() {
     listTimer = null;
     const message = { a: "rooms", rooms: publicRooms() };
     for (const p of players) if (!p.room) send(p, message);
-  }, 300);
+  }, 1000);
 }
 
 /* ---------- rooms ---------- */
@@ -85,7 +99,7 @@ function leave(player) {
 }
 
 function wrongCode(player) {
-  wrongCodes.set(player.ip, (wrongCodes.get(player.ip) ?? 0) + 1);
+  wrongCodes.add(player.ip);
   fail(player, "No room with this code");
 }
 
@@ -96,7 +110,8 @@ const COMMANDS = {
 
   create(player, { public: isPublic, code }) {
     leave(player);
-    if (rooms.size >= MAX_ROOMS) return fail(player, "The server is full, try again later");
+    const own = [...rooms.values()].filter((r) => r.host.ip === player.ip).length;
+    if (rooms.size >= MAX_ROOMS || own >= MAX_ROOMS_PER_IP) return fail(player, "The server is full, try again later");
     if (!isPublic) {
       if (typeof code !== "string" || !/^\d{7,12}$/.test(code)) return fail(player, "The code needs 7 to 12 digits");
       if ([...rooms.values()].some((r) => r.code === code)) return fail(player, "This code is already used, choose another one");
@@ -118,7 +133,7 @@ const COMMANDS = {
 
   join(player, { id, code }) {
     leave(player);
-    if ((wrongCodes.get(player.ip) ?? 0) >= MAX_WRONG_CODES) return fail(player, "Too many wrong codes, try again later");
+    if (wrongCodes.get(player.ip) >= MAX_WRONG_CODES) return fail(player, "Too many wrong codes, try again later");
     const room = code === undefined ? rooms.get(id) : [...rooms.values()].find((r) => r.code && r.code === code);
     if (!room && code !== undefined) return wrongCode(player);
     if (!room || (code === undefined && !room.public)) return fail(player, "This room is closed");
@@ -131,8 +146,8 @@ const COMMANDS = {
   /** The host started a match. */
   started(player, { map, mode }) {
     const { room } = player;
-    if (room?.host !== player) return;
-    Object.assign(room, { started: true, map: map | 0, mode: mode | 0 });
+    if (room?.host !== player || !Number.isInteger(map) || !Number.isInteger(mode)) return;
+    Object.assign(room, { started: true, map, mode });
     player.playing = true;
     listChanged();
   },
@@ -163,68 +178,98 @@ function command(player, text) {
 function passText(player, text) {
   const { room } = player;
   if (!room) return;
-  if (room.host !== player) return room.host.ws.send(`${player.id}|${text}`);
+  if (room.host !== player) return deliver(room.host, `${player.id}|${text}`);
   const cut = text.indexOf("|");
   const to = +text.slice(0, cut);
   const data = text.slice(cut + 1);
-  for (const p of room.players) if (p !== player && p.playing && (to === 0 || p.id === to)) p.ws.send(data);
+  for (const p of room.players) if (p !== player && p.playing && (to === 0 || p.id === to)) deliver(p, data);
 }
 
 function passBinary(player, data) {
   const { room } = player;
-  if (!room) return;
+  if (!room || data.length > MAX_MOVES) return;
   if (room.host !== player) {
     const id = Buffer.alloc(2);
     id.writeUInt16LE(player.id);
-    if (room.host.ws.bufferedAmount < MAX_QUEUE) room.host.ws.send(Buffer.concat([id, data]));
+    if (room.host.ws.bufferedAmount < MAX_QUEUE) deliver(room.host, Buffer.concat([id, data]));
     return;
   }
-  for (const p of room.players) if (p !== player && p.playing && p.ws.bufferedAmount < MAX_QUEUE) p.ws.send(data);
+  for (const p of room.players) if (p !== player && p.playing && p.ws.bufferedAmount < MAX_QUEUE) deliver(p, data);
 }
 
+function receive(player, data, isBinary) {
+  if (isBinary) return passBinary(player, data);
+  const text = data.toString();
+  if (text[0] !== "{") return passText(player, text);
+  if (player.budget.commands.take()) command(player, text);
+}
+
+/* ---------- connections ---------- */
+
 const http = createServer((_, res) => res.writeHead(200, { "content-type": "text/plain" }).end("Mix-Strike server is running"));
-const wss = new WebSocketServer({ server: http, maxPayload: 32 * 1024 });
+Object.assign(http, { headersTimeout: 10_000, requestTimeout: 10_000, connectionsCheckingInterval: 5_000 });
+const wss = new WebSocketServer({ noServer: true, maxPayload: 32 * 1024 });
 
-wss.on("connection", (ws, req) => {
-  const ip = req.headers["cf-connecting-ip"] ?? req.socket.remoteAddress; // Render sits behind Cloudflare
-  if ([...players].filter((p) => p.ip === ip).length >= MAX_PER_IP) return ws.close(1013);
+/** Refuses a flood before a connection costs anything. */
+function mayConnect(ip) {
+  connects.add(ip);
+  return (
+    connects.get(ip) <= MAX_CONNECTS_PER_MINUTE &&
+    players.size < MAX_CONNECTIONS &&
+    bytesToday < MAX_BYTES_PER_DAY &&
+    [...players].filter((p) => p.ip === ip).length < MAX_PER_IP
+  );
+}
 
+http.on("upgrade", (req, socket, head) => {
+  socket.on("error", () => socket.destroy());
+  const ip = addressOf(req);
+  if (!mayConnect(ip)) return socket.end("HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n");
+  wss.handleUpgrade(req, socket, head, (ws) => connected(ws, ip));
+});
+
+function connected(ws, ip) {
   while ([...players].some((p) => p.id === nextPlayer)) nextPlayer = (nextPlayer % 60_000) + 1;
-  const player = { id: nextPlayer, ws, ip, name: "", room: null, playing: false, heard: Date.now(), count: 0 };
+  const now = Date.now();
+  const player = { id: nextPlayer, ws, ip, name: "", room: null, playing: false, heard: now, idleSince: now, budget: playerBudget() };
   nextPlayer = (nextPlayer % 60_000) + 1;
   players.add(player);
   send(player, { a: "rooms", rooms: publicRooms() });
 
   ws.on("message", (data, isBinary) => {
     player.heard = Date.now();
-    if (++player.count > MAX_MESSAGES) return ws.close(1008);
-    if (isBinary) return passBinary(player, data);
-    const text = data.toString();
-    if (text[0] === "{") command(player, text);
-    else passText(player, text);
+    const { messages, bytes } = player.budget;
+    if (!messages.take() || !bytes.take(data.length)) return ws.terminate();
+    try {
+      receive(player, data, isBinary);
+    } catch (e) {
+      // one broken message must never stop the server for everybody
+      console.error("bad message:", e.message);
+      ws.terminate();
+    }
   });
   ws.on("error", () => ws.terminate());
   ws.on("close", () => {
     leave(player);
     players.delete(player);
   });
-});
+}
 
 /* ---------- timers ---------- */
 
 setInterval(() => {
   const now = Date.now();
   for (const p of players) {
-    p.count = 0;
+    if (p.playing) p.idleSince = now;
     const { room } = p;
     const others = room?.started && room.host === p && [...room.players].some((q) => q !== p && q.playing);
     // the host's phone fell asleep: somebody else runs the match
     if (others && now - p.heard > HOST_SILENCE) {
       leave(p);
       send(p, { a: "closed", reason: "You were away for too long" });
-    } else if (now - p.heard > PLAYER_SILENCE) p.ws.terminate();
+    } else if (now - p.heard > PLAYER_SILENCE || now - p.idleSince > LOBBY_TIME) p.ws.terminate();
   }
 }, 1000);
-setInterval(() => wrongCodes.clear(), WRONG_CODE_TIME);
+setInterval(() => (bytesToday = 0), 24 * 60 * 60_000);
 
 http.listen(PORT, () => console.log(`Mix-Strike server on port ${PORT}`));
