@@ -9,6 +9,7 @@ const DEAD_ZONE = 0.14;
 /** data-b of the button -> key code, or mouse button number */
 const ACTIONS: Record<string, string | number> = {
   fire: 0,
+  fire2: 0,
   aim: 2,
   jump: "Space",
   crouch: "ShiftLeft",
@@ -57,10 +58,19 @@ export function bindTouchControls(root: HTMLElement): () => void {
     knob.style.transform = `translate(${x * scale * STICK_RADIUS}px, ${y * scale * STICK_RADIUS}px)`;
   };
 
+  /** The joystick owns the side of the screen it was placed on, the rest turns the camera. */
+  const onStickSide = (x: number) => {
+    const home = stick.getBoundingClientRect();
+    return home.left + home.width / 2 < innerWidth / 2 ? x < innerWidth * 0.42 : x > innerWidth * 0.58;
+  };
+
   const press = (button: HTMLElement, on: boolean) => {
     if (button.classList.contains("on") === on) return;
     button.classList.toggle("on", on);
-    send(ACTIONS[button.dataset.b!], on);
+    const action = ACTIONS[button.dataset.b!];
+    // two buttons can share an action (both fire buttons): let go only with the last one
+    const shared = !on && [...fingers.values()].some((f) => f.button && f.button !== button && ACTIONS[f.button.dataset.b!] === action);
+    if (!shared) send(action, on);
   };
   const isToggle = (button: HTMLElement) => TOGGLES.has(button.dataset.b!);
   const releaseToggles = () => root.querySelectorAll<HTMLElement>("[data-b].on").forEach((b) => isToggle(b) && press(b, false));
@@ -88,11 +98,12 @@ export function bindTouchControls(root: HTMLElement): () => void {
     if (button?.dataset.b === "pause") return document.exitPointerLock();
     if (button) {
       press(button, isToggle(button) ? !button.classList.contains("on") : true);
-    } else if (e.clientX < innerWidth * 0.42 && ![...fingers.values()].some((f) => f.job === "stick")) {
+    } else if (![...fingers.values()].some((f) => f.job === "stick") && onStickSide(e.clientX)) {
       finger.job = "stick";
       // the joystick jumps under the thumb
       const home = stick.getBoundingClientRect();
-      stick.style.transform = `translate(${e.clientX - home.left - home.width / 2}px, ${e.clientY - home.top - home.height / 2}px)`;
+      const size = home.width / stick.offsetWidth;
+      stick.style.transform = `translate(${(e.clientX - home.left - home.width / 2) / size}px, ${(e.clientY - home.top - home.height / 2) / size}px)`;
       stick.classList.add("on");
     } else {
       finger.job = "look";
@@ -114,6 +125,18 @@ export function bindTouchControls(root: HTMLElement): () => void {
   };
   const up = (e: PointerEvent) => release(e.pointerId);
 
+  // SHOP and pause open a menu under the finger, and lifting it would click (buy) what is there.
+  // A tap that began on the game screen never clicks anything.
+  let beganInGame = false;
+  const begin = (e: PointerEvent) => {
+    beganInGame = !!(e.target as Element).closest("#touch, #guns, #hint, #bomb");
+  };
+  const swallow = (e: MouseEvent) => {
+    if (!beganInGame || !e.isTrusted) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
   /** HUD parts that work as buttons: carried weapons, the shop hint and the bomb prompt. */
   const hud = (e: PointerEvent) => {
     const target = e.target as Element;
@@ -128,14 +151,16 @@ export function bindTouchControls(root: HTMLElement): () => void {
   const stateChanged = () => {
     if (document.body.dataset.play?.includes("dead")) releaseAll();
   };
-  const paused = () => document.pointerLockElement || releaseAll();
   const block = (e: Event) => e.preventDefault();
+  const paused = () => document.pointerLockElement || releaseAll();
 
   root.addEventListener("pointerdown", down);
   root.addEventListener("pointermove", drag);
   root.addEventListener("pointerup", up);
   root.addEventListener("pointercancel", up);
   root.addEventListener("touchstart", block, { passive: false });
+  document.addEventListener("pointerdown", begin, true);
+  document.addEventListener("click", swallow, true);
   document.addEventListener("pointerdown", hud);
   document.addEventListener("pointerlockchange", paused);
   addEventListener("mixstate", stateChanged);
@@ -143,6 +168,8 @@ export function bindTouchControls(root: HTMLElement): () => void {
 
   return () => {
     releaseAll();
+    document.removeEventListener("pointerdown", begin, true);
+    document.removeEventListener("click", swallow, true);
     document.removeEventListener("pointerdown", hud);
     document.removeEventListener("pointerlockchange", paused);
     removeEventListener("mixstate", stateChanged);

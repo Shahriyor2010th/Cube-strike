@@ -92,8 +92,8 @@ export const HELP_KEYS: ReadonlyArray<readonly [string, string]> = [
 
 /** Shown instead of HELP_KEYS on phones and tablets */
 export const HELP_TOUCH: ReadonlyArray<readonly [string, string]> = [
-  ["Left side", "Slide your thumb to move, a small push walks slowly"],
-  ["Right side", "Slide to look around, also while holding a button"],
+  ["Joystick side", "Slide your thumb to move, a small push walks slowly"],
+  ["Other side", "Slide to look around, also while holding a button"],
   ["Fire", "Shoot, or throw the grenade in your hand"],
   ["Aim", "Tap to aim, tap again to stop"],
   ["Jump", "Jump"],
@@ -102,8 +102,8 @@ export const HELP_TOUCH: ReadonlyArray<readonly [string, string]> = [
   ["Reload", "Reload"],
   ["Two arrows", "Last weapon"],
   ["Down arrow", "Drop weapon"],
-  ["Shop", "Tap the text at the top while it is open"],
-  ["Plant", "Tap the text at the bottom (Classic)"],
+  ["Shop", "Tap the SHOP text while it is open"],
+  ["Plant", "Tap the PLANT THE BOMB text (Classic)"],
   ["Three lines", "Scoreboard, tap again to close"],
   ["Two bars", "Pause"],
 ];

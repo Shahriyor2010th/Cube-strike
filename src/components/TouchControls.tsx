@@ -1,9 +1,11 @@
 import { memo, useEffect, useRef } from "react";
 import { bindTouchControls } from "../touch/controls";
+import { applyLayout, loadLayout } from "../touch/layout";
 
 /** [data-b, label for screen readers, icon path in a 24x24 box] */
 const BUTTONS: ReadonlyArray<readonly [string, string, string]> = [
   ["fire", "Fire", "M12 2v5M12 17v5M2 12h5M17 12h5M12 12h.01"],
+  ["fire2", "Fire", "M12 2v5M12 17v5M2 12h5M17 12h5M12 12h.01"],
   ["aim", "Aim", "M12 5a7 7 0 1 0 0 14a7 7 0 0 0 0-14M12 2v7M12 15v7M2 12h7M15 12h7"],
   ["jump", "Jump", "M5 13l7-8l7 8M12 5v11M6 20h12"],
   ["crouch", "Crouch", "M5 9l7 8l7-8M6 20h12"],
@@ -21,7 +23,10 @@ const BUTTONS: ReadonlyArray<readonly [string, string, string]> = [
 /** On-screen controls and the "turn your phone" page, only rendered on touch devices. */
 function TouchControlsBase() {
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => bindTouchControls(root.current!), []);
+  useEffect(() => {
+    applyLayout(loadLayout());
+    return bindTouchControls(root.current!);
+  }, []);
   return (
     <>
       <div id="touch" ref={root}>

@@ -12,11 +12,12 @@
 .tbtn::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; } /* bigger than it looks */
 .tbtn svg { width: 52%; height: 52%; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .tbtn.on { background: #ffb43a99; border-color: var(--ac); }
-#stick { left: calc(var(--l) + 22px); bottom: calc(var(--b) + 18px); width: 116px; height: 116px; opacity: .55; pointer-events: none; }
-#stick.on { opacity: .9; }
+#stick { left: calc(var(--l) + 22px); bottom: calc(var(--b) + 18px); width: 116px; height: 116px; opacity: calc(.55 * var(--o, 1)); pointer-events: none; }
+#stick.on { opacity: calc(.9 * var(--o, 1)); }
 #stick i { width: 50px; height: 50px; border-radius: 50%; background: #fff8; will-change: transform; }
 
 [data-b=fire] { --s: 76px; right: calc(var(--r) + 64px); bottom: calc(var(--b) + 44px); background: #e24b3a99; }
+[data-b=fire2] { --s: 60px; left: calc(var(--l) + 40px); bottom: calc(var(--b) + 156px); background: #e24b3a99; }
 [data-b=jump] { --s: 54px; right: var(--r); bottom: calc(var(--b) + 4px); }
 [data-b=aim] { --s: 54px; right: var(--r); bottom: calc(var(--b) + 76px); }
 [data-b=crouch] { --s: 46px; right: calc(var(--r) + 150px); bottom: calc(var(--b) + 10px); }
@@ -104,3 +105,42 @@
 .touch :is(#s-pause, #s-end) .col { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 90vw); }
 .touch #s-pause .col > :first-child { grid-column: 1 / 3; }
 .touch #endb { max-height: 38vh; }
+
+/* ---------- custom layout (src/touch/layout.ts): --x --y center, --k size, --o opacity ---------- */
+.tbtn, .touch :is(#guns, #hint, #bomb, #wp, #hp, #inv, #mini) { opacity: var(--o, 1); scale: var(--k, 1); }
+.touch.paused:not(.edit) .h { opacity: 0 !important; }
+#stick { scale: var(--k, 1); }
+.touch .moved { left: var(--x) !important; top: var(--y) !important; right: auto !important; bottom: auto !important; translate: -50% -50%; }
+.touch .moved:not(#stick) { transform: none; }
+.touch #guns.moved { width: max-content; }
+.touch #guns.moved div { flex: none; width: 46px; }
+.touch[data-play~=gg] #guns.moved div { width: 84px; }
+.touch:not(.edit) .off { display: none !important; }
+
+/* ---------- layout editor (ButtonEditor.tsx) ---------- */
+.edit #menu { display: none !important; }
+.edit.touch #touch { display: block; position: fixed; inset: 0; z-index: 1; }
+#editor { position: fixed; inset: 0; z-index: 20; touch-action: none; }
+.edit .tbtn { display: grid !important; }
+.edit:not(.watching) :is([data-b=next], [data-b=view], [data-b=up], [data-b=down]),
+.edit.watching .tbtn:not([data-b=next], [data-b=view], [data-b=up], [data-b=down], [data-b=pause], [data-b=score]) { display: none !important; }
+.edit.edit:not(.watching) :is(#guns, #hint, #bomb, #wp, #hp, #inv), .edit.edit #mini { display: block !important; opacity: var(--o, 1); }
+.edit.edit:not(.watching) #guns { display: flex !important; }
+.edit.edit.watching :is(#guns, #hint, #bomb, #wp, #hp, #inv) { display: none !important; }
+.edit #guns:empty::before, .edit #hint:empty::before, .edit #bomb:empty::before { content: "SHOP"; }
+.edit #bomb:empty::before { content: "PLANT THE BOMB"; }
+.edit #guns:empty::before { content: "WEAPONS"; display: grid; place-items: center; width: 212px; height: 38px; background: #0008; border: 2px solid #fff4; border-radius: 4px; }
+.edit #inv:empty::before { content: "$5000"; color: var(--green); font-size: 14px; }
+.edit.edit .off { opacity: .3 !important; outline: 2px dashed #fff; }
+.edit .picked { outline: 3px solid var(--ac); outline-offset: 3px; }
+
+#editor .panel { position: absolute; left: 50%; top: 116px; display: grid; gap: 6px; width: 340px; padding: 8px; background: #14161af2; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+#editor .line { display: flex; align-items: center; gap: 6px; }
+#editor .grip { flex: 2; padding: 6px 4px; overflow: hidden; color: var(--ac); font-size: 15px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; touch-action: none; }
+#editor button { flex: 1; padding: 7px 4px; background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; font-weight: 600; white-space: nowrap; }
+#editor button:disabled { opacity: .35; }
+#editor button.on { border-color: var(--ac); color: var(--ac); }
+#editor button.save { background: var(--ac); color: #1d1400; }
+#editor label { flex: 1; }
+#editor input { display: block; width: 100%; height: 26px; margin: 0; }
+.touch .keys > .big { grid-column: 1 / -1; }

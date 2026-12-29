@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import { ButtonEditor } from "../components/ButtonEditor";
 import { RangeField } from "../components/RangeField";
 import {
   BOT_WEAPONS,
@@ -20,6 +22,7 @@ const TABS = ["Game", "Bots", "Controls", "How to play", "Credits"] as const;
 /** Every tab stays mounted (only hidden): the engine binds the inputs once at start. */
 export function SettingsScreen() {
   const [tab, setTab] = useState(0);
+  const [editing, setEditing] = useState(false);
   return (
     <div className="scr page" id="s-set">
       <header>
@@ -66,6 +69,7 @@ export function SettingsScreen() {
           </section>
 
           <section hidden={tab !== 2} className="keys">
+            {isTouch && <button className="big" onClick={() => setEditing(true)}>CUSTOMIZE BUTTONS</button>}
             {(isTouch ? HELP_TOUCH : HELP_KEYS).map(([key, what]) => (
               <div key={key}>
                 <kbd>{key}</kbd>
@@ -102,6 +106,7 @@ export function SettingsScreen() {
           <button className="big back">DONE</button>
         </div>
       </footer>
+      {editing && createPortal(<ButtonEditor onClose={() => setEditing(false)} />, document.body)}
     </div>
   );
 }
