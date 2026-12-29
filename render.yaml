@@ -1,0 +1,11 @@
+# Render "Blueprint": creates the free multiplayer server from the server/ folder
+services:
+  - type: web
+    name: mix-strike-server
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /

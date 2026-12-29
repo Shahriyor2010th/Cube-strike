@@ -15,13 +15,3 @@ export function MainScreen() {
     </div>
   );
 }
-
-export function MultiplayerScreen() {
-  return (
-    <div className="scr" id="s-multi">
-      <h1 className="ttl sm">{t("MULTIPLAYER")}</h1>
-      <div className="sub">{t("Coming soon!")}</div>
-      <button className="big sec back">{t("BACK TO MAIN MENU")}</button>
-    </div>
-  );
-}

@@ -11,6 +11,16 @@ npm run preview    # serve the production build
 ```
 `dist/` is a static site: GitHub Pages, Netlify, Cloudflare Pages and Vercel all work (`base` is `./`).
 
+## Multiplayer
+`server/` is a small Node.js WebSocket server: it keeps the rooms and passes messages on. The host's browser runs the match (bots, damage, rounds); if the host leaves, another player takes over.
+```
+cd server
+npm install
+npm start          # ws://localhost:8787, used by "npm run dev"
+npm test
+```
+Render: New → Blueprint → choose this repository (`render.yaml` has all settings). If the address is not `mix-strike-server.onrender.com`, change it in `.env.production` and build again.
+
 ## Structure
 ```
 index.html                      Vite entry (body keeps the "paused" class the engine toggles)
@@ -23,6 +33,7 @@ src/components/RangeField.tsx   slider setting row
 src/screens/*.tsx               main, multiplayer, start, settings, shop, pause, end screens
 src/data/menuData.ts            typed menu content (maps, modes, sides, bot weapons, key help, credits)
 src/engine/gameEngine.js        the game itself (3D scene, bots, weapons, shop, audio) - bundled build
+src/net/session.ts              connection to the room server
 src/i18n/                       English and Russian texts (ru.ts: English text -> Russian text), used by the menus and the engine
 src/engine/loadEngine.ts        starts the engine exactly once after React has rendered
 src/styles/game.css             all styles

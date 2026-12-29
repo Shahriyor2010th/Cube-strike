@@ -1,5 +1,6 @@
 import { memo } from "react";
-import { MainScreen, MultiplayerScreen } from "../screens/MainScreen";
+import { MainScreen } from "../screens/MainScreen";
+import { MultiplayerScreen } from "../screens/MultiplayerScreen";
 import { SideScreen, StartScreen } from "../screens/StartScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { EndScreen, PauseScreen, ShopScreen } from "../screens/OtherScreens";

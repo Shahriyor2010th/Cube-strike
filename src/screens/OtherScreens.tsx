@@ -46,6 +46,7 @@ export function EndScreen() {
       <h1 className="ttl" id="ttl2" />
       <div className="sub" id="res2" />
       <div id="endb" />
+      <div id="e-next" />
       <div className="col">
         <button className="big" id="e-again">{t("PLAY AGAIN")}</button>
         <button className="big sec" id="e-main">{t("MAIN MENU")}</button>
