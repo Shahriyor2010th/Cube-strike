@@ -55,9 +55,9 @@ test("private room: only with the right code, never in the list", async () => {
   guest.do({ a: "join", code: "1234567" });
   const { map, mode } = await guest.answer("joined");
   assert.deepEqual([map, mode], [3, 1]);
-  host.ws.close();
+  host.do({ a: "leave" });
   assert.equal((await guest.answer("closed")).reason, "The host left the room");
-  guest.ws.close();
+  [host, guest].forEach((p) => p.ws.close());
 });
 
 test("public room: list, messages, new host", async () => {
@@ -86,6 +86,79 @@ test("public room: list, messages, new host", async () => {
   assert.equal((await b.answer("host")).id, idB);
   assert.notEqual(idA, idB);
   [b, c].forEach((p) => p.ws.close());
+});
+
+test("the host looks into another app: the room stays open and is given back", async () => {
+  const [host, guest] = await Promise.all([Player.open("Host", "10.0.5.1"), Player.open("Guest", "10.0.5.2")]);
+  host.do({ a: "create", public: false, code: "2222222" });
+  const { id, key, me } = await host.answer("created");
+  host.do({ a: "started", map: 2, mode: 0 });
+  host.ws.terminate();
+  await new Promise((r) => setTimeout(r, 100));
+  guest.do({ a: "join", code: "2222222" });
+  assert.equal((await guest.answer("joined")).map, 2);
+  const back = await Player.open("Host", "10.0.5.1");
+  back.do({ a: "resume", id, key });
+  assert.equal((await back.answer("resumed")).me, me);
+  guest.do({ a: "playing" });
+  guest.do("[1]");
+  assert.match((await back.next((m) => m.text)).text, /\|\[1\]$/);
+
+  // away again: now the guest plays and takes over, the old host comes back as a normal player
+  back.ws.terminate();
+  assert.match((await guest.answer("host")).key, /^\w{24}$/);
+  for (const wrong of [key, null, undefined]) {
+    const again = await Player.open("Host", "10.0.5.1");
+    again.do({ a: "resume", id, key: wrong });
+    await again.answer("joined");
+    again.ws.close();
+  }
+  guest.ws.close();
+});
+
+test("a guest who plays while the host is away becomes the host", async () => {
+  const [host, guest] = await Promise.all([Player.open("Host", "10.0.6.1"), Player.open("Guest", "10.0.6.2")]);
+  host.do({ a: "create", public: false, code: "3333333" });
+  await host.answer("created");
+  host.do({ a: "started", map: 2, mode: 0 });
+  host.ws.terminate();
+  await new Promise((r) => setTimeout(r, 100));
+  guest.do({ a: "join", code: "3333333" });
+  const { me } = await guest.answer("joined");
+  guest.do({ a: "playing" });
+  assert.equal((await guest.answer("host")).id, me);
+  guest.do({ a: "leave" });
+  guest.do({ a: "join", code: "3333333" });
+  assert.match((await guest.answer("error")).error, /No room/);
+  guest.ws.close();
+});
+
+test("after a restart of the server the host opens the room again; a reloaded page can reuse its code", async () => {
+  const host = await Player.open("Host", "10.0.7.1");
+  host.do({ a: "resume", id: "gone", key: "old", public: false, code: "4444444", map: 5, mode: 2 });
+  await host.answer("resumed");
+  host.ws.terminate();
+  await new Promise((r) => setTimeout(r, 100));
+  const again = await Player.open("Host", "10.0.7.1");
+  again.do({ a: "create", public: false, code: "4444444" });
+  await again.answer("created");
+  again.ws.close();
+});
+
+test("no message contains an address", async () => {
+  const [a, b] = await Promise.all([Player.open("A", "10.77.66.55"), Player.open("B", "10.77.66.44")]);
+  const all = [];
+  for (const p of [a, b]) p.ws.on("message", (d) => all.push(d.toString()));
+  a.do({ a: "create", public: true });
+  const { id } = await a.answer("created");
+  a.do({ a: "started", map: 0, mode: 0 });
+  b.do({ a: "join", id });
+  await b.answer("joined");
+  b.do({ a: "playing" });
+  a.ws.close();
+  await b.answer("host");
+  assert.ok(all.length > 3 && !all.join().includes("10.77"));
+  b.ws.close();
 });
 
 test("a full room lets nobody in", async () => {

@@ -15,8 +15,13 @@
       content="Mix-Strike is a Counter-Strike-style first-person cube shooter that runs in the browser. Pick a map, a side and a mode (Team Fight or Deadly Fight), buy weapons and fight AI bots."
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <!-- CrazyGames SDK v3: async, the game never waits for it (see src/engine/crazyGames.ts) -->
-    <script async id="cg-sdk" src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+    <script>
+      // CrazyGames SDK v3: the game never waits for it (see src/engine/crazyGames.ts).
+      // Our own site does not need it, so it does not contact CrazyGames there.
+      if (!location.hostname.endsWith(".vercel.app")) {
+        document.head.append(Object.assign(document.createElement("script"), { id: "cg-sdk", async: true, src: "https://sdk.crazygames.com/crazygames-sdk-v3.js" }));
+      }
+    </script>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%AB%3C/text%3E%3C/svg%3E"

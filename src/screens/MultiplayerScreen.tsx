@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { MAPS, MODES } from "../data/menuData";
 import { t } from "../i18n";
-import { clearError, connect, createRoom, disconnect, joinRoom, savedName, useSession } from "../net/session";
+import { cancelRequest, connect, createRoom, disconnect, joinRoom, savedName, useSession } from "../net/session";
 
-const CODE = { type: "text", inputMode: "numeric", autoComplete: "off", minLength: 7, maxLength: 12, pattern: "[0-9]{7,12}", required: true } as const;
+const CODE = { type: "text", inputMode: "numeric", autoComplete: "off", pattern: "[0-9]{7,12}", required: true } as const;
 const mainMenu = () => {
   disconnect();
   window.mixNet?.game?.menu();
 };
-const digits = (text: string) => text.replace(/\D/g, "");
+const digits = (text: string) => text.replace(/\D/g, "").slice(0, 12); // a pasted code may contain spaces
 
 /** Username first, then the lobby. The engine shows and hides the whole screen. */
 export function MultiplayerScreen() {
@@ -46,7 +46,7 @@ function Lobby() {
   const [form, setForm] = useState<"host" | "join" | null>(null);
   const { error } = useSession();
   const show = (next: typeof form) => {
-    clearError();
+    cancelRequest();
     setForm(next);
   };
   return (

@@ -1,3 +1,5 @@
+import { createHmac, randomBytes } from "node:crypto";
+
 /** Limits against floods: a normal player stays far below all of them. */
 export const MAX_CONNECTIONS = 300;
 export const MAX_PER_IP = 15; // friends at home or in one school share an address
@@ -39,8 +41,13 @@ export class Counter {
   add = (ip) => this.#counts.set(ip, this.get(ip) + 1);
 }
 
-/** The address of a player. Render sits behind Cloudflare; one IPv6 customer owns a whole /64 network. */
-export function addressOf(req) {
+const SECRET = randomBytes(32); // new at every start, never leaves the memory
+
+/** Stands for the address of a player in the limits above. The real address is not kept, logged or sent to anybody. */
+export const addressOf = (req) => createHmac("sha256", SECRET).update(networkOf(req)).digest("base64");
+
+/** Render sits behind Cloudflare; one IPv6 customer owns a whole /64 network. */
+function networkOf(req) {
   const ip = String(req.headers["cf-connecting-ip"] ?? req.socket.remoteAddress);
   if (!ip.includes(":") || ip.includes(".")) return ip;
   const [start, end = ""] = ip.split("::");

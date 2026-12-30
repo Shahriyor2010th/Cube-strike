@@ -10,6 +10,10 @@ const NAME_KEY = "mix-strike-player";
 const WAKE_UP_TIME = 100_000;
 const RETRY = 2_000;
 const PING = 5_000;
+const LOST_PINGS = 3;
+/** The server closed an unused connection. */
+const IDLE = 4000;
+const CHOOSING = "The host is still choosing a map, you will join automatically";
 
 export interface Room {
   id: string;
@@ -43,21 +47,37 @@ interface Game {
 type ServerMessage =
   | { a: "rooms"; rooms: Room[] }
   | { a: "error"; error: string }
-  | { a: "created"; me: number }
-  | { a: "joined"; me: number; map: number; mode: number }
+  | { a: "created" | "resumed"; me: number; id: string; key: string }
+  | { a: "joined"; me: number; id: string; map: number; mode: number }
   | { a: "left"; id: number }
-  | { a: "host"; id: number; players: number[] }
+  | { a: "host"; id: number; players: number[]; key?: string }
   | { a: "closed"; reason: string };
 
 let state: Session = { status: "offline", rooms: [], error: "" };
 let socket: WebSocket | null = null;
 let isHost = false;
 let inRoom = false;
+/** Our room: what the server needs to let us back in after a lost connection. */
+let seat: { id?: string; key?: string; public?: boolean; code?: string; map?: number; mode?: number } = {};
+/** "create" or "join" until the server has answered, so that a lost connection does not lose it. */
+let request: object | null = null;
+let retry = 0;
+/** Until then we try to connect again. The time while a phone sleeps does not count. */
+let giveUp = 0;
+const keepTrying = () => (giveUp = Date.now() + WAKE_UP_TIME);
+document.addEventListener("visibilitychange", keepTrying);
 const listeners = new Set<() => void>();
 
 function set(change: Partial<Session>) {
   state = { ...state, ...change };
   listeners.forEach((listener) => listener());
+}
+
+function ask(message: object | null) {
+  clearTimeout(retry);
+  request = message;
+  set({ error: "" });
+  if (message) command(message);
 }
 
 const command = (message: object) => socket?.readyState === WebSocket.OPEN && socket.send(JSON.stringify(message));
@@ -66,6 +86,8 @@ const command = (message: object) => socket?.readyState === WebSocket.OPEN && so
 const mixNet = {
   me: 0,
   name: "",
+  /** Code of our private room, for the pause menu. */
+  code: "",
   game: null as Game | null,
   /** The host sends to one player or to all (0), everybody else sends to the host. */
   send(to: number, text: string) {
@@ -75,7 +97,10 @@ const mixNet = {
   move(bodies: Int16Array<ArrayBuffer>) {
     if (inRoom && socket?.readyState === WebSocket.OPEN && socket.bufferedAmount < 16_384) socket.send(bodies);
   },
-  started: (map: number, mode: number) => command({ a: "started", map, mode }),
+  started(map: number, mode: number) {
+    Object.assign(seat, { map, mode });
+    command({ a: "started", map, mode });
+  },
   playing: () => command({ a: "playing" }),
   leave() {
     if (inRoom) command({ a: "leave" });
@@ -110,22 +135,41 @@ function receiveCommand(message: ServerMessage) {
     case "rooms":
       return set({ rooms: message.rooms });
     case "error":
-      return set({ error: message.error });
+      if (inRoom) return roomClosed(message.error); // no way back into our room
+      set({ error: message.error });
+      if (message.error === CHOOSING) retry = window.setTimeout(() => request && command(request), RETRY);
+      else request = null;
+      return;
     case "created":
+      seat = { ...request, id: message.id, key: message.key };
+      enter(message.me, true);
+      return mixNet.game?.host();
     case "joined":
-      inRoom = true;
-      isHost = message.a === "created";
+      if (inRoom) mixNet.game?.closed(); // somebody else runs our match now
+      seat = { ...(inRoom ? seat : request), id: message.id, key: undefined, map: message.map, mode: message.mode };
+      enter(message.me, false);
+      return mixNet.game?.join(message.map, message.mode);
+    case "resumed":
       mixNet.me = message.me;
-      set({ error: "" });
-      return message.a === "created" ? mixNet.game?.host() : mixNet.game?.join(message.map, message.mode);
+      Object.assign(seat, { id: message.id, key: message.key });
+      return;
     case "left":
       return mixNet.game?.left(message.id);
     case "host":
       isHost = message.id === mixNet.me;
+      Object.assign(seat, { key: message.key, public: !seat.code });
       return mixNet.game?.newHost(message.id, message.players);
     case "closed":
       return roomClosed(message.reason);
   }
+}
+
+function enter(me: number, asHost: boolean) {
+  inRoom = true;
+  isHost = asHost;
+  mixNet.me = me;
+  mixNet.code = seat.code ?? "";
+  ask(null);
 }
 
 function roomClosed(error: string) {
@@ -143,7 +187,7 @@ export function savedName(): string {
   }
 }
 
-/** Connects with this username and tries again while the server wakes up. */
+/** Connects with this username, waits while the server wakes up and comes back after a lost connection. */
 export function connect(name: string): void {
   try {
     localStorage.setItem(NAME_KEY, name);
@@ -156,58 +200,71 @@ export function connect(name: string): void {
     return set({ error: "" });
   }
   set({ status: "connecting", error: "", rooms: [] });
-  const giveUp = Date.now() + WAKE_UP_TIME;
+  keepTrying();
 
   const open = () => {
     const ws = new WebSocket(SERVER);
     let ping = 0;
+    let lostPings = NaN; // counts after the first answer
     ws.binaryType = "arraybuffer";
     socket = ws;
     ws.onopen = () => {
       command({ a: "name", name: mixNet.name });
-      ping = window.setInterval(() => command({ a: "ping" }), PING);
+      if (inRoom) command({ ...seat, a: "resume" });
+      else if (request) command(request);
+      ping = window.setInterval(() => {
+        if (++lostPings > LOST_PINGS) return lost(); // e.g. the phone changed from Wi-Fi to mobile data
+        command({ a: "ping" });
+      }, PING);
       set({ status: "online" });
     };
     ws.onmessage = ({ data }: MessageEvent<string | ArrayBuffer>) => {
-      if (typeof data !== "string") receiveMoves(data);
+      if (socket !== ws) return;
+      if (data === '{"a":"pong"}') lostPings = 0;
+      else if (typeof data !== "string") receiveMoves(data);
       else if (data[0] === "{") receiveCommand(JSON.parse(data) as ServerMessage);
       else receiveMatch(data);
     };
-    ws.onclose = () => {
+    const lost = (idle = false) => {
       clearInterval(ping);
       if (socket !== ws) return;
-      if (state.status === "connecting" && Date.now() < giveUp) {
-        window.setTimeout(() => socket === ws && open(), RETRY);
+      ws.onclose = null;
+      ws.close();
+      if (ping) keepTrying(); // it was online
+      if (!idle && Date.now() < giveUp) {
+        window.setTimeout(() => socket === ws && open(), ping ? 0 : RETRY);
         return;
       }
       const error = state.status === "online" ? "The connection was lost" : "The server does not answer, try again later";
       socket = null;
       set({ status: "offline", rooms: [] });
+      ask(null);
       roomClosed(error);
     };
+    ws.onclose = ({ code }) => lost(code === IDLE);
   };
   open();
 }
 
 export function disconnect(): void {
   const ws = socket;
+  mixNet.leave();
+  ask(null);
   socket = null;
-  inRoom = isHost = false;
   ws?.close();
-  set({ status: "offline", rooms: [], error: "" });
+  set({ status: "offline", rooms: [] });
 }
 
-export const createRoom = (isPublic: boolean, code: string) => {
-  set({ error: "" });
-  command({ a: "create", public: isPublic, code: isPublic ? undefined : code });
-};
+/** Closing the page leaves the room for good, switching to another app does not. */
+window.addEventListener("pagehide", ({ persisted }) => persisted || mixNet.leave());
 
-export const joinRoom = (room: { id: string } | { code: string }) => {
-  set({ error: "" });
-  command({ a: "join", ...room });
-};
+export const createRoom = (isPublic: boolean, code: string) =>
+  ask({ a: "create", public: isPublic, code: isPublic ? undefined : code });
 
-export const clearError = () => state.error && set({ error: "" });
+export const joinRoom = (room: { id: string } | { code: string }) => ask({ a: "join", ...room });
+
+/** The player opened or closed a form: forget the last request. */
+export const cancelRequest = () => ask(null);
 
 export const useSession = (): Session =>
   useSyncExternalStore(
