@@ -153,4 +153,5 @@ export const CREDITS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["CC BY-SA 4.0", ["Taiwan (map) – patrix"]],
   ["CC BY-NC 4.0 (non-commercial)", ["Minecraft - AN-94 and Minecraft - HL2 Colt Python – hatt_"]],
   ["CC BY-NC-SA 4.0 (non-commercial)", ["Bad Ass Hot Glue Gun (Minigun) – Kastle"]],
+  ["SIL Open Font License 1.1", ["Caveat (font of the word Mix) – The Caveat Project Authors"]],
 ];

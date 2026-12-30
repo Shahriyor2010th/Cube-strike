@@ -2,7 +2,8 @@
 export const RU: Readonly<Record<string, string>> = {
   // ---------- menus ----------
   "Mix-Strike": "Микс-Страйк",
-  "MIX-STRIKE": "МИКС-СТРАЙК",
+  "Mix": "Микс",
+  "STRIKE": "СТРАЙК",
   "Welcome to the mixed battles": "Добро пожаловать в смешанные битвы",
   "START": "ИГРАТЬ",
   "SETTINGS": "НАСТРОЙКИ",
@@ -285,6 +286,8 @@ export const RU: Readonly<Record<string, string>> = {
   "Sketchfab Standard license": "Стандартная лицензия Sketchfab",
   "CC BY-SA 4.0": "Лицензия CC BY-SA 4.0",
   "CC BY-NC 4.0 (non-commercial)": "Лицензия CC BY-NC 4.0 (некоммерческая)",
+  "SIL Open Font License 1.1": "Открытая лицензия на шрифты SIL 1.1",
+  "Caveat (font of the word Mix) – The Caveat Project Authors": "Шрифт слова «Микс» – авторы проекта Caveat",
   "CC BY-NC-SA 4.0 (non-commercial)": "Лицензия CC BY-NC-SA 4.0 (некоммерческая)",
 
   // ---------- weapons and items ----------

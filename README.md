@@ -36,7 +36,8 @@ src/engine/gameEngine.js        the game itself (3D scene, bots, weapons, shop, 
 src/net/session.ts              connection to the room server
 src/i18n/                       English and Russian texts (ru.ts: English text -> Russian text), used by the menus and the engine
 src/engine/loadEngine.ts        starts the engine exactly once after React has rendered
-src/styles/game.css             all styles
+src/styles/game.css             all styles (colors are the variables at the top)
+src/assets/                     main menu picture of the characters, font of the word "Mix"
 ```
 
 ## Notes
@@ -52,5 +53,7 @@ Weapon models: "Minecraft AK-47" and "(Minecraft) Sig P320" by jape-_-, "Minecra
 Map "Level 0": "(PSX) - Backroom" by Kasugay (https://sketchfab.com/Kasugay), Sketchfab Standard license (not Creative Commons), so the original GLB is not included in `contents/`.
 Minigun model: "Bad Ass Hot Glue Gun" by Kastle (https://sketchfab.com/kastle), CC BY-NC-SA 4.0 (non-commercial, share-alike).
 "Minecraft - AN-94" and "Minecraft - HL2 Colt Python" by hatt_ (https://sketchfab.com/hatt_), CC BY-NC 4.0 (non-commercial).
+
+Font of the word "Mix": Caveat by The Caveat Project Authors, SIL Open Font License 1.1.
 
 The original GLB files are in `contents/`; they are baked into `src/engine/gameEngine.js` (weapon slots 2 = Katana, 6 = Sniper Rifle, 7 = Minigun, 8 = AN-94, 9 = KelTec RFB, 10 = Colt Python, 11 = Desert Eagle).

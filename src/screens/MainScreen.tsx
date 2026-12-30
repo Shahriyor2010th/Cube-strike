@@ -1,9 +1,14 @@
+import squad from "../assets/squad.webp";
 import { language, switchLanguage, t } from "../i18n";
 
+/** Name and buttons on the left, the three playable characters on the right. */
 export function MainScreen() {
   return (
     <div className="scr" id="s-main" style={{ display: "flex" }}>
-      <h1 className="ttl">{t("MIX-STRIKE")}</h1>
+      <img className="squad" src={squad} width={2000} height={1180} alt="" />
+      <h1 className="logo">
+        <span>{t("Mix")}</span> <b>{t("STRIKE")}</b>
+      </h1>
       <div className="sub">{t("Welcome to the mixed battles")}</div>
       <div className="col">
         <button className="big" id="m-start">{t("START")}</button>

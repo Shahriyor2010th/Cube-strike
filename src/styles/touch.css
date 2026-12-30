@@ -11,13 +11,13 @@
 .tbtn { width: var(--s); height: var(--s); }
 .tbtn::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; } /* bigger than it looks */
 .tbtn svg { width: 52%; height: 52%; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.tbtn.on { background: #ffb43a99; border-color: var(--ac); }
+.tbtn.on { background: #dcab6699; border-color: var(--ac); }
 #stick { left: calc(var(--l) + 22px); bottom: calc(var(--b) + 18px); width: 116px; height: 116px; opacity: calc(.55 * var(--o, 1)); pointer-events: none; }
 #stick.on { opacity: calc(.9 * var(--o, 1)); }
 #stick i { width: 50px; height: 50px; border-radius: 50%; background: #fff8; will-change: transform; }
 
-[data-b=fire] { --s: 76px; right: calc(var(--r) + 64px); bottom: calc(var(--b) + 44px); background: #e24b3a99; }
-[data-b=fire2] { --s: 60px; left: calc(var(--l) + 40px); bottom: calc(var(--b) + 156px); background: #e24b3a99; }
+[data-b=fire] { --s: 76px; right: calc(var(--r) + 64px); bottom: calc(var(--b) + 44px); background: #b32c2599; }
+[data-b=fire2] { --s: 60px; left: calc(var(--l) + 40px); bottom: calc(var(--b) + 156px); background: #b32c2599; }
 [data-b=jump] { --s: 54px; right: var(--r); bottom: calc(var(--b) + 4px); }
 [data-b=aim] { --s: 54px; right: var(--r); bottom: calc(var(--b) + 76px); }
 [data-b=crouch] { --s: 46px; right: calc(var(--r) + 150px); bottom: calc(var(--b) + 10px); }
@@ -137,13 +137,13 @@
 .edit.edit .off { opacity: .3 !important; outline: 2px dashed #fff; }
 .edit .picked { outline: 3px solid var(--ac); outline-offset: 3px; }
 
-#editor .panel { position: absolute; left: 50%; top: 116px; display: grid; gap: 6px; width: 340px; padding: 8px; background: #14161af2; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+#editor .panel { position: absolute; left: 50%; top: 116px; display: grid; gap: 6px; width: 340px; padding: 8px; background: #17191cf2; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
 #editor .line { display: flex; align-items: center; gap: 6px; }
 #editor .grip { flex: 2; padding: 6px 4px; overflow: hidden; color: var(--ac); font-size: 15px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; touch-action: none; }
 #editor button { flex: 1; padding: 7px 4px; background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; font-weight: 600; white-space: nowrap; }
 #editor button:disabled { opacity: .35; }
 #editor button.on { border-color: var(--ac); color: var(--ac); }
-#editor button.save { background: var(--ac); color: #1d1400; }
+#editor button.save { background: linear-gradient(var(--blood), var(--blood2)); }
 #editor label { flex: 1; }
 #editor input { display: block; width: 100%; height: 26px; margin: 0; }
 .touch .keys > .big { grid-column: 1 / -1; }
