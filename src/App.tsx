@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TaskDone } from "./components/DailyTasks";
 import { Hud } from "./components/Hud";
 import { Menu } from "./components/Menu";
 import { TouchControls } from "./components/TouchControls";
@@ -20,6 +21,7 @@ export default function App() {
   return (
     <>
       <Hud />
+      <TaskDone />
       {isTouch && <TouchControls />}
       <Menu />
       {error && (

@@ -1,4 +1,6 @@
 import squad from "../assets/squad.webp";
+import { DailyTasks } from "../components/DailyTasks";
+import { RankBar } from "../components/Rank";
 import { language, switchLanguage, t } from "../i18n";
 
 /** Name and buttons on the left, the three playable characters on the right. */
@@ -15,7 +17,11 @@ export function MainScreen() {
         <button className="big sec" id="m-set">{t("SETTINGS")}</button>
         <button className="big sec" id="m-multi">{t("MULTIPLAYER")}</button>
       </div>
-      <button className="lang" onClick={switchLanguage}>{language === "ru" ? "English" : "Русский"}</button>
+      <div className="corner">
+        <RankBar />
+        <button className="lang" onClick={switchLanguage}>{language === "ru" ? "English" : "Русский"}</button>
+        <DailyTasks />
+      </div>
       <div className="loading">{t("Loading…")}</div>
     </div>
   );

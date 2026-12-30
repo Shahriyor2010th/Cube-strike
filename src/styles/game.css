@@ -56,7 +56,7 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 
 /* ---------- main menu: name and buttons on the left, characters on the right ---------- */
 #s-main { position: relative; justify-content: center; align-items: flex-start; height: 100%; padding-left: max(clamp(28px, 7vw, 130px), env(safe-area-inset-left)); overflow: hidden; text-align: left; }
-#s-main > :not(.squad, .lang) { position: relative; }
+#s-main > :not(.squad, .corner) { position: relative; }
 #s-main .col { width: min(300px, 80vw); }
 .logo { margin: 0; line-height: 1; }
 .logo span { display: block; width: max-content; font: 700 clamp(62px, 9.5vw, 132px)/.72 Caveat, cursive; color: #cf3029; text-shadow: 0 2px 0 #4d0d0c, 0 6px 18px #000a; transform: rotate(-6deg); transform-origin: 0 100%; }
@@ -64,15 +64,16 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 .squad { position: absolute; right: 2vw; bottom: 3vh; width: min(55vw, 138vh); height: auto; pointer-events: none; animation: arrive .8s ease-out; will-change: translate;
   translate: calc(var(--mx, 0) * 12px) calc(var(--my, 0) * 6px); transition: translate .35s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translateX(40px); } }
-@media (prefers-reduced-motion: reduce) { .squad, #menu.m-land::before { animation: none; translate: none; } }
+@media (prefers-reduced-motion: reduce) { .squad, #menu.m-land::before { animation: none; translate: none; } .xpbar i { animation: none; } }
 @media (max-width: 720px) and (orientation: portrait) {
   #s-main { justify-content: flex-start; padding-top: 12vh; }
   .squad { width: 100%; }
 }
 
 /* the menu is visible before the engine is ready (App.tsx sets body.ready) */
-.lang { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); padding: 8px 16px; background: var(--steel); border: 1px solid var(--line); border-radius: 3px; box-shadow: var(--edge); font-weight: 600; cursor: pointer; }
-.lang:hover { border-color: var(--red); }
+.corner { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: grid; grid-template-columns: auto auto; align-items: center; gap: 10px 18px; }
+.lang, .tasks > button { padding: 8px 16px; background: var(--steel); border: 1px solid var(--line); border-radius: 3px; box-shadow: var(--edge); font-weight: 600; cursor: pointer; }
+.lang:hover, .tasks > button:hover { border-color: var(--red); }
 .loading { color: var(--dim); }
 .ready .loading { visibility: hidden; }
 body:not(.ready) #s-main button { opacity: .45; pointer-events: none; }
@@ -222,6 +223,51 @@ body:not([data-net="host"], [data-net="client"]) :is(#e-next, #e-vote) { display
 .er { display: grid; grid-template-columns: 28px 1fr 40px; padding: 4px 14px; border-top: 1px solid #ffffff14; text-align: left; }
 .er.me { color: var(--ac); font-weight: 700; }
 .er span:last-child { text-align: right; }
+
+/* ---------- rank and XP (Rank.tsx) ---------- */
+.rank { display: flex; align-items: center; gap: 10px; text-align: left; }
+.rank b, .rank small { display: block; white-space: nowrap; }
+.rank small { color: var(--dim); font-size: 13px; line-height: 1.3; }
+.badge { flex: none; width: 40px; height: 46px; fill: var(--mark); --metal: #6b737c; --mark: #f1f2f3; }
+.badge .shield { fill: var(--metal); stroke: #0009; stroke-width: 2; }
+.badge .stripe { fill: none; stroke: var(--mark); stroke-width: 3.5; }
+.badge:is(.r1, .r2) { --metal: #7d5a34; }
+.badge:is(.r3, .r4) { --metal: #4d6379; }
+.badge.r5 { --metal: #a37a2c; }
+.badge.r6 { --metal: #a3241f; --mark: #ffd34a; }
+.xpbar { position: relative; width: 170px; height: 8px; margin: 3px 0; background: #0009; border-radius: 2px; overflow: hidden; }
+.xpbar > * { position: absolute; inset: 0; transform-origin: 0 50%; background: #c8372f; }
+.xpbar i { background: #ffd34a; animation: fill .9s .3s ease-out backwards; }
+@keyframes fill { from { scale: 0 1; } }
+.reward { gap: 16px; padding: 10px 18px; background: var(--panel); border-radius: 4px; }
+.reward .xpbar { width: 230px; }
+.reward strong { font-size: 22px; line-height: 1.1; color: #ffd34a; }
+.reward.up { outline: 2px solid #ffd34a; }
+.reward mark { margin-right: 6px; color: #ffd34a; background: none; }
+@media (max-height: 460px) {
+  #s-end { gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  #s-end .ttl { font-size: 36px; }
+  #s-end .sub { font-size: 15px; line-height: 1.3; }
+  #s-end #endb { max-height: 25vh; }
+  .reward { padding: 5px 16px; }
+}
+
+/* ---------- daily tasks (DailyTasks.tsx) ---------- */
+.tasks { position: relative; grid-column: 1 / -1; justify-self: end; }
+.tasks > button b { margin-left: 6px; color: #ffd34a; }
+.tasks > div { position: absolute; z-index: 1; top: calc(100% + 8px); right: 0; width: min(340px, 90vw); padding: 10px 16px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 6px 24px #000c; }
+.tasks ul { margin: 0 0 6px; padding: 0; list-style: none; }
+.tasks li { display: grid; grid-template-columns: 1fr auto; gap: 0 14px; padding: 5px 0; line-height: 1.25; }
+.tasks li b { color: #ffd34a; white-space: nowrap; }
+.tasks li .xpbar { align-self: center; width: 100%; }
+.tasks li small { text-align: right; }
+.tasks li.ok span, .tasks small { color: var(--dim); }
+.tasks small { font-size: 13px; }
+.taskdone { left: 50%; bottom: 25%; translate: -50%; width: max-content; max-width: 60vw; padding: 8px 18px; text-align: center; background: #000b; border-radius: 4px; animation: notice 5s ease-out forwards; }
+.taskdone b { display: block; color: #ffd34a; }
+@keyframes notice { 0% { opacity: 0; } 6%, 85% { opacity: 1; } 100% { opacity: 0; } }
+/* low screens: the list opens beside the button */
+@media (max-height: 460px) { .tasks > div { top: -60px; right: calc(100% + 10px); } .taskdone { max-width: none; bottom: 21%; padding: 4px 10px; font-size: 12px; } .taskdone span { display: none; } }
 
 /* ---------- in-game HUD ---------- */
 .h { position: fixed; z-index: 2; font-weight: 700; text-shadow: 0 1px 3px #000; pointer-events: none; }

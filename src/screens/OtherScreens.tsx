@@ -1,3 +1,4 @@
+import { RewardPanel } from "../components/Rank";
 import { t } from "../i18n";
 
 /** The engine fills the category sidebar (#shopnav) and the items of the open category (#shopgrid). */
@@ -45,6 +46,7 @@ export function EndScreen() {
     <div className="scr" id="s-end">
       <h1 className="ttl" id="ttl2" />
       <div className="sub" id="res2" />
+      <RewardPanel />
       <div id="endb" />
       <div id="e-next" />
       <div id="e-vote" className="vote" />
