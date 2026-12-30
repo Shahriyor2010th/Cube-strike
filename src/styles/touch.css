@@ -45,8 +45,8 @@
 .touch #wp { right: calc(var(--r) + 160px); bottom: calc(var(--b) + 130px); font-size: 20px; }
 .touch #wp small { font-size: 11px; }
 .touch #tab { pointer-events: none; }
-.touch #mini { top: 8px; right: var(--r); width: 96px; height: 96px; }
-.touch #feed { top: 110px; right: var(--r); font-size: 11px; }
+.touch #mini { top: 8px; right: var(--r); width: 120px; height: 120px; }
+.touch #feed { top: 134px; right: var(--r); font-size: 11px; }
 .touch #feed div { padding: 1px 7px; margin-bottom: 2px; }
 .touch #feed div:nth-child(n + 3) { display: none; }
 .touch #msg { top: 27%; font-size: 20px; }

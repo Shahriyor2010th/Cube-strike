@@ -15,7 +15,7 @@ function HudBase() {
       <div id="flash" />
       <div id="scope" />
       <div id="tab" />
-      <canvas id="mini" className="h" width={150} height={150} />
+      <canvas id="mini" className="h" width={300} height={300} />
       <div id="inv" className="h" />
       <div id="guns" className="h" />
       <div id="hint" className="h" />

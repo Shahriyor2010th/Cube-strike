@@ -119,8 +119,8 @@ export const TIPS: ReadonlyArray<readonly [string, string]> = [
   ["Classic mode", "One random terrorist carries the bomb and plants it at A or B. Planting takes 4 seconds, and the bomb explodes 22 seconds later. Special Forces win by stopping the terrorists or when the 3 minutes run out. A dropped bomb can be picked up by any terrorist."],
   ["Gun Game", "Everyone is your enemy and starts with the UZI Pro. Every 3 kills give you the next of 12 weapons. The last one is the katana: the first player to get a katana kill wins. There is no shop, and spare ammo never runs out. After 20 minutes the highest level wins."],
   ["Shop", isTouch
-    ? "Tap SHOP in the first 15 seconds of a round. Win rounds and get kills to earn money."
-    : "Press B in the first 15 seconds of a round. Win rounds and get kills to earn money."],
+    ? "Tap SHOP in the first 25 seconds of a round. Win rounds and get kills to earn money."
+    : "Press B in the first 25 seconds of a round. Win rounds and get kills to earn money."],
   ["Weapons", "You carry one main weapon, one pistol and the katana. Buying another one drops the old one. Headshots deal double damage."],
   ["Ammo", "Rifle ammo fits the AK-47, AN-94, KelTec RFB, UZI Pro and Minigun. AWM ammo also fits the Sniper Rifle. Pistol ammo fits all pistols."],
   ["Armor", "Leather blocks 25%, iron 45% and diamond 65% of all damage, until you die."],
