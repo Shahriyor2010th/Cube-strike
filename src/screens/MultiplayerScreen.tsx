@@ -129,12 +129,24 @@ const titleOf = (list: typeof MAPS, value: number) => t(list.find((c) => c.value
 
 function PublicRooms() {
   const { rooms } = useSession();
+  const [modes, setModes] = useState(() => MODES.map((m) => m.value));
+  const toggle = (mode: number) => setModes(modes.includes(mode) ? modes.filter((m) => m !== mode) : [...modes, mode]);
+  const shown = rooms.filter((room) => modes.includes(room.mode));
   return (
     <section className="rooms">
       <h2>{t("Public rooms")}</h2>
-      {rooms.length === 0 && <p>{t("There are no public rooms right now. Host one!")}</p>}
+      <fieldset>
+        <legend>{t("Modes")}</legend>
+        {MODES.map(({ value, title }) => (
+          <label key={value}>
+            <input type="checkbox" checked={modes.includes(value)} onChange={() => toggle(value)} />
+            {t(title)}
+          </label>
+        ))}
+      </fieldset>
+      {shown.length === 0 && <p>{t(rooms.length ? "No public rooms with these modes." : "There are no public rooms right now. Host one!")}</p>}
       <ul>
-        {rooms.map((room) => (
+        {shown.map((room) => (
           <li key={room.id}>
             <div>
               <b>{room.name}</b>

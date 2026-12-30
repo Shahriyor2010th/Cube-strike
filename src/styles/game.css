@@ -153,16 +153,26 @@ input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(-
 .choice button { padding: 9px; background: var(--panel); border: 2px solid var(--line); border-radius: 6px; font-weight: 600; cursor: pointer; }
 .choice button.on { border-color: var(--ac); background: #3a2f18; }
 .lobby .rooms { padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-.rooms ul { margin: 12px 0 0; padding: 0; list-style: none; }
+.page .rooms { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) auto; gap: 10px 18px; align-items: start; }
+.rooms > * { grid-column: 1; }
+.rooms fieldset { display: flex; flex-direction: column; gap: 4px; grid-area: 1 / 2 / 4 / 3; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.rooms legend { padding: 0 6px; color: var(--dim); }
+.lobby .rooms label { flex-direction: row; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
+.lobby .rooms input { width: 18px; height: 18px; margin: 0; accent-color: var(--ac); }
+.rooms ul { margin: 0; padding: 0; list-style: none; }
 .rooms li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
 .rooms li div { flex: 1; min-width: 0; }
-.rooms li b, .rooms li small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rooms li b { font-size: 18px; }
+.rooms li b, .rooms li small { display: block; }
+.rooms li b { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rooms li small { color: var(--dim); font-size: 14px; }
 #menu .rooms .big { padding: 7px 18px; font-size: 15px; }
 body[data-net="client"] #p-new, body:is([data-net="host"], [data-net="client"]) #e-again { display: none; }
 #e-next { color: var(--ac); font-weight: 600; }
-body:not([data-net="host"], [data-net="client"]) #e-next { display: none; }
+.vote { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(560px, 94vw); }
+.vote .card { align-items: center; }
+.vote .card img { height: 84px; object-fit: contain; }
+.vote .card span { color: var(--ac); font-weight: 600; }
+body:not([data-net="host"], [data-net="client"]) :is(#e-next, #e-vote) { display: none; }
 
 /* ---------- end of match ---------- */
 #endb { display: flex; justify-content: center; gap: 14px; width: min(680px, 94vw); max-height: 42vh; overflow: auto; }
@@ -262,6 +272,11 @@ body.paused .h { opacity: 0; }
   .spec { margin-top: 8px; padding-top: 8px; }
   .card img, .item img { height: 78px; margin-bottom: 4px; object-fit: contain; }
   .chars .card img { height: 78px; object-fit: cover; }
+  .vote .card { flex-flow: row wrap; justify-content: space-between; padding: 5px 10px; }
+  .vote .card img { height: 34px; margin: 0; }
+  .vote .card b { font-size: 15px; }
+  body:is([data-net="host"], [data-net="client"]) #endb { max-height: 24vh; }
+  body:is([data-net="host"], [data-net="client"]) #ttl2 { font-size: 40px; }
 }
 @media (max-width: 860px) {
   #guns { top: 100px; }
