@@ -33,6 +33,7 @@ export const ITEMS: readonly Item[] = [
   button("drop", "Drop weapon"),
   button("pause", "Pause", "both", true),
   button("score", "Scoreboard", "both"),
+  button("cam", "View from behind"),
   button("next", "Next player", "watch", true),
   button("view", "Change view", "watch", true),
   button("up", "Fly up", "watch"),

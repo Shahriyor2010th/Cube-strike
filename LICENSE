@@ -15,10 +15,10 @@ Service allow on its own platform, do not grant any of the rights above.
 
 Third-party assets
 ------------------
-The 3D models listed under "Credits" in README.md (stored in contents/ and
-baked into src/engine/gameEngine.js and public/maps/skeld.bin) belong to
-their authors and remain under their own licenses (CC BY 4.0, and
-CC BY-NC-SA 4.0 for the minigun model). This license does not apply to them
+The 3D models listed under "Credits" in README.md (partly stored in contents/ and
+baked into src/engine/gameEngine.js and public/maps/) belong to
+their authors and remain under their own licenses (CC BY 4.0,
+CC BY-SA 4.0 and the Sketchfab Standard license). This license does not apply to them
 and does not limit the rights those licenses give.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR

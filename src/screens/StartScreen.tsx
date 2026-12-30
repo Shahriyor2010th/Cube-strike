@@ -35,12 +35,12 @@ interface SideProps {
   side: (typeof SIDES)[number];
 }
 
-/** One team: its characters (data-ch) and the color list that opens for the crewmate. */
+/** One team: its characters (data-ch) and the color list that opens for the robot. */
 function Side({ side }: SideProps) {
   const characters = [
     ["Soldier", "Classic look"],
     ["Hazmat", side.hazmat],
-    ["Among Us", ""],
+    ["Robot", ""],
   ];
   return (
     <section className={`side t${side.value}`}>

@@ -19,6 +19,7 @@ const ACTIONS: Record<string, string | number> = {
   score: "Tab",
   next: 0,
   view: "Space",
+  cam: "F5",
   up: "KeyE",
   down: "KeyQ",
 };

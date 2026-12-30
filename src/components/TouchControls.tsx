@@ -15,6 +15,7 @@ const BUTTONS: ReadonlyArray<readonly [string, string, string]> = [
   ["drop", "Drop weapon", "M12 3v11M7 10l5 5l5-5M4 20h16"],
   ["pause", "Pause", "M8 5v14M16 5v14"],
   ["score", "Scoreboard", "M4 6h16M4 12h16M4 18h16"],
+  ["cam", "View from behind", "M12 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 20v-1a6 6 0 0 1 12 0v1"],
   ["next", "Watch next player", "M6 5l9 7l-9 7zM19 5v14"],
   ["view", "Change view", "M2 12c5-8 15-8 20 0c-5 8-15 8-20 0M12 9.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5"],
   ["up", "Fly up", "M5 15l7-7l7 7"],

@@ -14,8 +14,8 @@ export const MAPS: Choice[] = [
   { value: 0, title: "Dust", desc: "Small map, close combat" },
   { value: 1, title: "Desert", desc: "Large map, long range" },
   { value: 2, title: "Dust II", desc: "Large map with corridors" },
-  { value: 3, title: "Ice Spikes", desc: "Block world, climb the peaks" },
-  { value: 4, title: "The Skeld", desc: "Spaceship with many small rooms" },
+  { value: 3, title: "Frozen Peaks", desc: "Block world, climb the icy hills" },
+  { value: 4, title: "Space Station", desc: "Nine rooms joined by corridors" },
   { value: 5, title: "Taiwan", desc: "Temple and crop fields" },
   { value: 6, title: "Level 0", desc: "Endless yellow rooms, a maze" },
   { value: 7, title: "TDM Arena", desc: "Small and fast, two floors" },
@@ -36,7 +36,7 @@ export const SIDES = [
   { value: 0, title: "Terrorists", hazmat: "Red suit" },
 ] as const;
 
-/** Crewmate colors, [name, hex]. The engine reads them from the color buttons. */
+/** Robot colors, [name, hex]. The engine reads them from the color buttons. */
 export const COLORS: ReadonlyArray<readonly [string, string]> = [
   ["Red", "c51111"],
   ["Blue", "132ed1"],
@@ -71,7 +71,7 @@ export const DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
 export const DEFAULT_DIFFICULTY = 1;
 
 /** index = weapon slot used by the engine (data-w) */
-export const BOT_WEAPONS = ["AK-47", "Pistol", "Katana", "AWM", "Shotgun", "UZI Pro", "Sniper Rifle", "Minigun", "AN-94", "KelTec RFB", "Colt Python", "Desert Eagle"] as const;
+export const BOT_WEAPONS = ["AK-47", "Pistol", "Katana", "AWM", "Shotgun", "UZI Pro", "Sniper Rifle", "Minigun", "MS-30", "KelTec RFB", "Thunder", "Desert Eagle"] as const;
 
 export const HELP_KEYS: ReadonlyArray<readonly [string, string]> = [
   ["W A S D", "Move"],
@@ -91,6 +91,7 @@ export const HELP_KEYS: ReadonlyArray<readonly [string, string]> = [
   ["H", "Use medkit"],
   ["B", "Shop"],
   ["E", "Plant the bomb (Classic)"],
+  ["F5", "View from behind"],
   ["Tab", "Scoreboard"],
   ["Esc", "Pause"],
 ];
@@ -107,6 +108,7 @@ export const HELP_TOUCH: ReadonlyArray<readonly [string, string]> = [
   ["Reload", "Reload"],
   ["Two arrows", "Last weapon"],
   ["Down arrow", "Drop weapon"],
+  ["Person", "View from behind"],
   ["Shop", "Tap the SHOP text while it is open"],
   ["Plant", "Tap the PLANT THE BOMB text (Classic)"],
   ["Three lines", "Scoreboard, tap again to close"],
@@ -122,36 +124,23 @@ export const TIPS: ReadonlyArray<readonly [string, string]> = [
     ? "Tap SHOP in the first 25 seconds of a round. Win rounds and get kills to earn money."
     : "Press B in the first 25 seconds of a round. Win rounds and get kills to earn money."],
   ["Weapons", "You carry one main weapon, one pistol and the katana. Buying another one drops the old one. Headshots deal double damage."],
-  ["Ammo", "Rifle ammo fits the AK-47, AN-94, KelTec RFB, UZI Pro and Minigun. AWM ammo also fits the Sniper Rifle. Pistol ammo fits all pistols."],
-  ["Armor", "Leather blocks 25%, iron 45% and diamond 65% of all damage, until you die."],
+  ["Ammo", "Rifle ammo fits the AK-47, MS-30, KelTec RFB, UZI Pro and Minigun. AWM ammo also fits the Sniper Rifle. Pistol ammo fits all pistols."],
+  ["Armor", "Leather blocks 25%, iron 45% and titanium 65% of all damage, until you die."],
   ["Picking things up", "Walk over dropped weapons, grenades and medkits to take them. Ammo is collected next to a body."],
-  ["Moving on block maps", "On Ice Spikes and Taiwan you can jump up one block, but not two."],
+  ["Moving on block maps", "On Frozen Peaks and Taiwan you can jump up one block, but not two."],
   ["Going upstairs", "TDM Arena and Industry have upper floors: take the ramps and stairs, or jump onto crates. In the Hallwyl Museum the grand staircase leads down to the lower hall."],
 ];
 
 /** [license, models] */
 export const CREDITS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["CC BY 4.0", [
-    "Minecraft AK-47, (Minecraft) Sig P320 and (Minecraft) Sniper Rifle – jape-_-",
-    "Minecraft - AWM – FinnishMan",
-    "Shotgun winchester – Mikmi",
-    "FREE | Uzi Pro - Minecraft – LZ Blocks",
-    "minecraft katana and ICE SPIKES Minecraft (map) – DURVESH123",
-    "KelTec RFB – Pos_2333",
-    "[Minecraft] Desert Eagle – PENcraft",
-    "Minecraft Diamond Armor – TNT3412 (iron and leather are recolors)",
-    "Among Us - Map \"The Skeld\" – Pablopcb",
     "LOWPOLY | FPS | TDM | GAME | MAP by ResoForge (map TDM Arena) – Space_One",
     "CoverFire Firing Industry lowpoly (map Industry, simplified) – 00amza",
     "The Hallwyl Museum 1st Floor Combined (map Hallwyl Museum, simplified, gaps closed) – Thomas Flynn",
     "Bomb (simplified) – ibuuuoo",
-    "Escape The Backrooms Hazmat – taggedk (simplified, red version is a recolor)",
-    "among us (crewmate) – fnaf fan",
     "U.S. Soldier – samkoque (the terrorist look is a recolored adaptation)",
   ]],
   ["Sketchfab Standard license", ["(PSX) - Backroom (map Level 0) – Kasugay"]],
-  ["CC BY-SA 4.0", ["Taiwan (map) – patrix"]],
-  ["CC BY-NC 4.0 (non-commercial)", ["Minecraft - AN-94 and Minecraft - HL2 Colt Python – hatt_"]],
-  ["CC BY-NC-SA 4.0 (non-commercial)", ["Bad Ass Hot Glue Gun (Minigun) – Kastle"]],
+  ["CC BY-SA 4.0", ["Taiwan (map, block textures redrawn) – patrix"]],
   ["SIL Open Font License 1.1", ["Caveat (font of the word Mix) – The Caveat Project Authors"]],
 ];

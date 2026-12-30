@@ -26,6 +26,7 @@
 [data-b=drop] { --s: 38px; right: calc(var(--r) + 60px); bottom: calc(var(--b) + 140px); }
 [data-b=pause] { --s: 36px; left: var(--l); top: 8px; }
 [data-b=score] { --s: 36px; left: calc(var(--l) + 46px); top: 8px; }
+[data-b=cam] { --s: 36px; left: calc(var(--l) + 92px); top: 8px; }
 [data-b=next] { --s: 58px; right: calc(var(--r) + 8px); bottom: calc(var(--b) + 8px); }
 [data-b=view] { --s: 58px; right: calc(var(--r) + 82px); bottom: calc(var(--b) + 8px); }
 [data-b=up] { --s: 48px; right: calc(var(--r) + 13px); bottom: calc(var(--b) + 146px); }
