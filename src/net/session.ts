@@ -255,6 +255,12 @@ export function disconnect(): void {
   set({ status: "offline", rooms: [] });
 }
 
+/** Leaves the room, if any, and opens the main menu. */
+export function toMainMenu(): void {
+  disconnect();
+  mixNet.game?.menu();
+}
+
 /** Closing the page leaves the room for good, switching to another app does not. */
 window.addEventListener("pagehide", ({ persisted }) => persisted || mixNet.leave());
 

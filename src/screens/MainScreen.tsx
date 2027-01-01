@@ -1,6 +1,7 @@
 import squad from "../assets/squad.webp";
 import { DailyTasks } from "../components/DailyTasks";
 import { RankBar } from "../components/Rank";
+import { MissSeconds } from "../components/MissSeconds";
 import { language, switchLanguage, t } from "../i18n";
 
 /** Name and buttons on the left, the three playable characters on the right. */
@@ -22,7 +23,7 @@ export function MainScreen() {
         <button className="lang" onClick={switchLanguage}>{language === "ru" ? "English" : "Русский"}</button>
         <DailyTasks />
       </div>
-      <div className="loading">{t("Loading…")}</div>
+      <div className="loading"><MissSeconds mood="walk" /> {t("Loading…")}</div>
     </div>
   );
 }

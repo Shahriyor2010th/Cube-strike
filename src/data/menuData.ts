@@ -28,6 +28,7 @@ export const MODES: Choice[] = [
   { value: 1, title: "Deadly fight", desc: "2 minutes, everyone against everyone" },
   { value: 2, title: "Classic", desc: "plant the bomb, 5 maps" },
   { value: 3, title: "Gun Game", desc: "every 3 kills give you the next weapon" },
+  { value: 4, title: "One Shot", desc: "one bullet, every hit kills" },
 ];
 
 /** value = team number in the engine; hazmat = suit color of that team */
@@ -119,6 +120,7 @@ export const HELP_TOUCH: ReadonlyArray<readonly [string, string]> = [
 export const TIPS: ReadonlyArray<readonly [string, string]> = [
   ["Goal", "Team fight: the last team standing wins the round, 7 rounds in total. Deadly fight: everyone is your enemy, and every kill heals you."],
   ["Classic mode", "One random terrorist carries the bomb and plants it at A or B. Planting takes 4 seconds, and the bomb explodes 22 seconds later. Special Forces win by stopping the terrorists or when the 3 minutes run out. A dropped bomb can be picked up by any terrorist."],
+  ["One Shot", "Everyone is your enemy and has a Desert Eagle with one bullet and a katana. Every hit kills, and every kill gives you one more bullet. If you miss, only the katana is left. The first player with 15 kills wins, or the best one after 5 minutes. After coming back you are safe for 1.5 seconds, until you attack."],
   ["Gun Game", "Everyone is your enemy and starts with the UZI Pro. Every 3 kills give you the next of 12 weapons. The last one is the katana: the first player to get a katana kill wins. There is no shop, and spare ammo never runs out. After 20 minutes the highest level wins."],
   ["Shop", isTouch
     ? "Tap SHOP in the first 25 seconds of a round. Win rounds and get kills to earn money."

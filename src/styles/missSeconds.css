@@ -1,0 +1,126 @@
+/* ---------- Miss Seconds (MissSeconds.tsx): every moving part turns around its own 0 0 ---------- */
+.ms { --dir: 1; --ink: #211c1f; --red: #d9483d; display: block; flex: none; width: var(--ms, 110px); aspect-ratio: 160 / 190; overflow: visible; stroke-linecap: round; stroke-linejoin: round; }
+.ms.left { --dir: -1; }
+.ms .case, .ms .shoe { fill: var(--red); stroke: var(--ink); stroke-width: 4; }
+.ms .metal { fill: #d5dade; stroke: var(--ink); stroke-width: 4; }
+.ms .dial { fill: #fdf1d8; stroke: var(--ink); stroke-width: 3; }
+.ms .mark { stroke: var(--ink); stroke-width: 2; }
+.ms .mark.big { stroke-width: 4; }
+.ms .hose { fill: none; stroke: var(--ink); stroke-width: 10; }
+.ms .hose.in { stroke: var(--red); stroke-width: 5; }
+.ms :is(.fist, .finger) { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+.ms .finger { display: none; }
+.ms .lash { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.ms .eye ellipse { fill: var(--ink); }
+.ms .eye path { fill: #fdf1d8; }
+.ms .cheek { stroke: #f2a08f; stroke-width: 5; }
+.ms .mouth { fill: #8c2430; stroke: var(--ink); stroke-width: 3; }
+.ms .second { stroke: var(--red); stroke-width: 2.5; animation: ms-second 60s steps(60) infinite; }
+.ms .dust { fill: #d5dade; opacity: 0; }
+
+/* standing */
+.ms .legs { transform: translateX(80px) scaleX(var(--dir)) translateX(-80px); }
+.ms .face { translate: calc(var(--dir) * 4px) 0; transition: translate .25s; }
+.ms .eye { animation: ms-blink 3.7s infinite; }
+.ms .body { transform-origin: 80px 134px; animation: ms-breathe 1.8s ease-in-out infinite; }
+.ms .arm { transition: rotate .25s ease-out; }
+.ms .arm.r { rotate: 62deg; }
+.ms .arm.l { rotate: 118deg; }
+.ms:is(.idle, .talk, .point) .leg.r { animation: ms-tap 2.4s ease-in-out infinite; }
+
+/* talking, waving, pointing */
+.ms:is(.talk, .wave, .point) .mouth { animation: ms-talk .26s ease-in-out 10 alternate; }
+.ms.wave .arm.r { animation: ms-wave .38s ease-in-out infinite alternate; }
+.ms.wave .body { animation: ms-sway .76s ease-in-out infinite alternate; }
+.ms.talk .arm.l { animation: ms-explain 1.1s ease-in-out infinite alternate; }
+.ms.point.right .arm.r, .ms.point.left .arm.l { rotate: var(--aim); animation: ms-poke .7s ease-in-out infinite; }
+.ms.point.right .r .finger, .ms.point.left .l .finger { display: inline; }
+.ms.point.right .r .fist, .ms.point.left .l .fist { display: none; }
+.ms.point.left .l .finger { scale: 1 -1; }
+
+/* finished: jumps, the button on her head clicks */
+.ms.cheer { animation: ms-jump .62s ease-in-out infinite; }
+.ms.cheer .arm.r { animation: ms-hooray .31s ease-in-out infinite alternate; }
+.ms.cheer .arm.l { animation: ms-hooray2 .31s ease-in-out infinite alternate; }
+.ms.cheer .crown { animation: ms-click .31s ease-in-out infinite alternate; }
+.ms.cheer .leg.l { rotate: 14deg; }
+.ms.cheer .leg.r { rotate: -14deg; }
+
+/* on the way */
+.ms:is(.walk, .run) { --step: .36s; --swing: 26deg; }
+.ms.run { --step: .13s; --swing: 48deg; rotate: calc(var(--dir) * 11deg); }
+.ms:is(.walk, .run) .leg.l { animation: ms-step var(--step) ease-in-out infinite alternate; }
+.ms:is(.walk, .run) .leg.r { animation: ms-step var(--step) ease-in-out infinite alternate-reverse; }
+.ms:is(.walk, .run) .body { animation: ms-bob var(--step) ease-in-out infinite alternate; }
+.ms:is(.walk, .run) .arm.r { animation: ms-arm-r var(--step) ease-in-out infinite alternate; }
+.ms:is(.walk, .run) .arm.l { animation: ms-arm-l var(--step) ease-in-out infinite alternate; }
+.ms.run .dust { opacity: .7; transform: translateX(80px) scaleX(var(--dir)) translateX(-80px); }
+.ms.run .dust circle { transform-box: fill-box; transform-origin: center; animation: ms-dust .3s linear infinite; }
+
+@keyframes ms-second { to { rotate: 360deg; } }
+@keyframes ms-blink { 0%, 93%, 100% { scale: 1; } 96% { scale: 1 .1; } }
+@keyframes ms-breathe { 50% { transform: scale(1.02, .98); } }
+@keyframes ms-tap { 0%, 60%, 100% { translate: 0; } 70%, 85% { translate: 0 -4px; } 78% { translate: 0; } }
+@keyframes ms-talk { from { scale: .8 .35; } to { scale: 1; } }
+@keyframes ms-wave { from { rotate: -72deg; } to { rotate: -28deg; } }
+@keyframes ms-sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@keyframes ms-explain { from { rotate: 125deg; } to { rotate: 190deg; } }
+@keyframes ms-poke { 50% { translate: calc(var(--dir) * 6px) 0; } }
+@keyframes ms-jump { 0%, 100% { transform: scale(1.05, .93); translate: 0; } 50% { transform: none; translate: 0 -16%; } }
+@keyframes ms-hooray { from { rotate: -75deg; } to { rotate: -45deg; } }
+@keyframes ms-hooray2 { from { rotate: 255deg; } to { rotate: 225deg; } }
+@keyframes ms-click { to { translate: 0 6px; } }
+@keyframes ms-step { from { rotate: calc(-1 * var(--swing)); } to { rotate: var(--swing); } }
+@keyframes ms-bob { from { transform: rotate(-3deg) translateY(2px); } to { transform: rotate(3deg) translateY(-2px); } }
+@keyframes ms-arm-r { from { rotate: 88deg; } to { rotate: 30deg; } }
+@keyframes ms-arm-l { from { rotate: 150deg; } to { rotate: 92deg; } }
+@keyframes ms-dust { from { scale: .5; opacity: 1; } to { scale: 1.5; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ms, .ms * { animation: none !important; } }
+
+/* ---------- her way over the screen (Actor.tsx) ---------- */
+.actor { --ms: 100%; position: fixed; z-index: 13; left: 0; top: 0; width: 0; translate: -400px 0; pointer-events: none; filter: drop-shadow(0 4px 5px #0009); }
+.spot { position: fixed; z-index: 12; border: 3px solid #ffd34a; border-radius: 8px; pointer-events: none; animation: spot .8s ease-in-out infinite alternate; }
+@keyframes spot { to { box-shadow: 0 0 18px #ffd34acc; scale: 1.015; } }
+
+.bubble { position: relative; padding: 12px 16px; background: #fdf1d8; color: #211c1f; border-radius: 10px; line-height: 1.35; text-align: left; }
+.bubble::before { content: ""; position: absolute; left: -9px; top: calc(var(--tip, 50%) - 8px); border: solid transparent; border-width: 8px 10px 8px 0; border-right-color: #fdf1d8; }
+.bubble.talk { position: fixed; z-index: 13; box-shadow: 0 6px 20px #000a; transform-origin: 0 var(--tip); animation: bubble .22s ease-out; }
+.bubble.before { transform-origin: 100% var(--tip); }
+.bubble.before::before { left: auto; right: -9px; rotate: 180deg; }
+.bubble p { margin: 0; }
+.bubble > div:has(button) { display: flex; gap: 8px; margin-top: 10px; }
+.bubble button { padding: 6px 18px; background: #a3241f; color: #fff; border: 0; border-radius: 4px; font-weight: 700; cursor: pointer; }
+.bubble .no { background: none; color: #5a4b30; }
+.bubble button:hover { filter: brightness(1.15); }
+.bubble button:focus-visible { outline: 3px solid #211c1f; outline-offset: 2px; }
+.bubble small { display: block; color: #6b5c3f; font-size: 12px; }
+@keyframes bubble { from { opacity: 0; scale: .7; } }
+body:not(.paused) .bubble.talk { pointer-events: none; }
+.touch:not(.paused) .bubble.talk { padding: 6px 10px; font-size: 13px; pointer-events: auto; touch-action: none; }
+
+/* ---------- daily tasks host (DailyTasks.tsx) ---------- */
+.host { --ms: 72px; display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.host .bubble { flex: 1; padding: 8px 12px; font-size: 14px; }
+.taskdone .ms { --ms: 50px; position: absolute; right: calc(100% + 10px); bottom: 0; }
+
+/* ---------- loading and waiting (Waiting.tsx) ---------- */
+.waiting { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; background: linear-gradient(165deg, #26292d, #17191c 45%, #0f1012); animation: appear .2s .25s backwards; }
+.waiting h1 { margin: 0; font: 400 clamp(26px, 4vw, 40px)/1.15 var(--display); letter-spacing: .03em; }
+.waiting p, .username .walkway + p { margin: 0; min-height: 1.4em; color: var(--dim); animation: appear .4s; }
+.waiting .big { padding: 10px 26px; background: var(--steel); border: 2px solid #16181a; border-radius: 3px; font-weight: 700; cursor: pointer; animation: appear .3s 5s backwards; }
+.walkway { container-type: inline-size; width: min(340px, 80vw); border-bottom: 3px solid var(--line); }
+.walkway .ms { animation: ms-pace 9s linear infinite; }
+.username .walkway { --ms: 70px; width: 100%; }
+#s-main .loading { --ms: 46px; display: flex; align-items: center; gap: 12px; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes ms-pace { 0% { --dir: 1; translate: 0; } 49.9% { --dir: 1; } 50% { --dir: -1; translate: calc(100cqw - var(--ms, 110px)); } 100% { --dir: -1; translate: 0; } }
+
+/* low screens: phones */
+@media (max-height: 560px) {
+  .bubble.talk { padding: 8px 12px; font-size: 14px; }
+  .bubble > div:has(button) { gap: 4px; margin-top: 6px; }
+  .bubble button { padding: 6px 12px; }
+  .waiting { --ms: 84px; gap: 8px; }
+  .host { --ms: 52px; margin-bottom: 2px; }
+  .host .bubble { padding: 5px 10px; font-size: 13px; }
+}

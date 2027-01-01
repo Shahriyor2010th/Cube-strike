@@ -1,13 +1,10 @@
 import { useState, type FormEvent } from "react";
+import { WaitingTip } from "../components/Waiting";
 import { MAPS, MODES } from "../data/menuData";
 import { t } from "../i18n";
-import { cancelRequest, connect, createRoom, disconnect, joinRoom, savedName, useSession } from "../net/session";
+import { cancelRequest, connect, createRoom, disconnect, joinRoom, savedName, toMainMenu, useSession } from "../net/session";
 
 const CODE = { type: "text", inputMode: "numeric", autoComplete: "off", pattern: "[0-9]{7,12}", required: true } as const;
-const mainMenu = () => {
-  disconnect();
-  window.mixNet?.game?.menu();
-};
 const digits = (text: string) => text.replace(/\D/g, "").slice(0, 12); // a pasted code may contain spaces
 
 /** Username first, then the lobby. The engine shows and hides the whole screen. */
@@ -35,9 +32,10 @@ function Username({ waiting }: { waiting: boolean }) {
         <input type="text" value={name} onChange={(e) => setName(e.target.value)} maxLength={14} required disabled={waiting} />
       </label>
       <div className="note" role="status">{waiting && t("Connecting… The server may need up to a minute to wake up.")}</div>
+      {waiting && <WaitingTip />}
       <div className="error" role="alert">{error && t(error)}</div>
       <button className="big" disabled={waiting}>{t("CONTINUE")}</button>
-      <button type="button" className="big sec" onClick={mainMenu}>{t("BACK TO MAIN MENU")}</button>
+      <button type="button" className="big sec" onClick={toMainMenu}>{t("BACK TO MAIN MENU")}</button>
     </form>
   );
 }
@@ -70,7 +68,7 @@ function Lobby() {
       </main>
       {form === null && (
         <footer>
-          <button className="big sec" onClick={mainMenu}>{t("BACK TO MAIN MENU")}</button>
+          <button className="big sec" onClick={toMainMenu}>{t("BACK TO MAIN MENU")}</button>
           <button className="big sec" onClick={disconnect}>{t("CHANGE USERNAME")}</button>
         </footer>
       )}

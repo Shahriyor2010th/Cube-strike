@@ -36,7 +36,7 @@
 [data-b=next], [data-b=view], [data-b=up], [data-b=down] { display: none; }
 [data-play~=dead] .tbtn { display: none; }
 [data-play~=dead] :is([data-b=next], [data-b=view], [data-b=pause], [data-b=score]), [data-play~=fly] :is([data-b=up], [data-b=down]) { display: grid; }
-[data-play~=gg] :is([data-b=last], [data-b=drop]) { display: none; }
+[data-play~=gg] :is([data-b=last], [data-b=drop]), [data-play~=os] :is([data-b=drop], [data-b=reload]) { display: none; }
 
 /* ---------- HUD ---------- */
 .touch :is(#hp, #inv, #wp) { bottom: auto; padding: 0; background: none; font-size: 17px; }

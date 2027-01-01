@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import "./styles/game.css";
 import "./styles/touch.css";
+import "./styles/missSeconds.css";
 import { initTouchScreen } from "./touch/screen";
 import { initMenuMotion } from "./menuMotion";
 import App from "./App";

@@ -2,6 +2,15 @@ import { useState } from "react";
 import { t } from "../i18n";
 import { hoursLeft, TASK_XP, tasksOf } from "../progress/daily";
 import { useProgress } from "../progress/progress";
+import { MissSeconds } from "./MissSeconds";
+
+/** Miss Seconds's words for 0, 1, 2 and 3 finished tasks */
+const HOST_SAYS = [
+  "Three new tasks for today. Let's go!",
+  "One is done. Keep going!",
+  "Only one task left!",
+  "All done! You are amazing!",
+];
 
 /** Main menu: a button that opens the three tasks of the day */
 export function DailyTasks() {
@@ -16,6 +25,13 @@ export function DailyTasks() {
       </button>
       {open && (
         <div>
+          <div className="host">
+            <MissSeconds mood={ready === tasks.length ? "cheer" : ready ? "talk" : "wave"} />
+            <div className="bubble">
+              {t(HOST_SAYS[ready])}
+              <small>{t("New tasks in {0} h", hoursLeft())}</small>
+            </div>
+          </div>
           <ul>
             {tasks.map((task, i) => {
               const now = Math.min(counts[i], task.goal);
@@ -31,7 +47,6 @@ export function DailyTasks() {
               );
             })}
           </ul>
-          <small>{t("New tasks in {0} h", hoursLeft())}</small>
         </div>
       )}
     </div>
@@ -44,6 +59,7 @@ export function TaskDone() {
   if (!done) return null;
   return (
     <div key={done.text} className="h taskdone" role="status">
+      <MissSeconds mood="cheer" />
       <b>{`${t("Daily task done!")} ${t("+{0} XP", TASK_XP)}`}</b>
       <span>{t(done.text, done.goal)}</span>
     </div>

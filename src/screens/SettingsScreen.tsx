@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ButtonEditor } from "../components/ButtonEditor";
+import { restartGuide } from "../components/Guide";
 import { RangeField } from "../components/RangeField";
 import {
   BOT_WEAPONS,
@@ -80,6 +81,7 @@ export function SettingsScreen() {
           </section>
 
           <section hidden={tab !== 3}>
+            <button className="big back" onClick={restartGuide}>{t("SHOW THE GUIDE AGAIN")}</button>
             {TIPS.map(([title, text]) => (
               <div key={title}>
                 <h2>{t(title)}</h2>

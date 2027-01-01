@@ -1,7 +1,7 @@
 /** The daily tasks. Every text also needs a Russian one in src/i18n/ru.ts. */
 export const TASK_XP = 100;
 
-/** What the engine reports; the modes are 0 team fight, 1 deadly fight, 2 classic, 3 gun game */
+/** What the engine reports; the modes are 0 team fight, 1 deadly fight, 2 classic, 3 gun game, 4 one shot */
 export type TaskEvent = "kill" | "headshot" | "plant" | "finish" | "win";
 
 export interface Task {
@@ -30,6 +30,7 @@ const TASKS: readonly (readonly Task[])[] = [
     { text: "Get {0} kills in Deadly Fight", event: "kill", goal: 10, mode: 1 },
     { text: "Get {0} kills in Classic", event: "kill", goal: 5, mode: 2 },
     { text: "Get {0} kills in Gun Game", event: "kill", goal: 10, mode: 3 },
+    { text: "Get {0} kills in One Shot", event: "kill", goal: 10, mode: 4 },
     { text: "Plant the bomb in Classic", event: "plant", goal: 1, mode: 2 },
     { text: "Get {0} kills in Team Fight", event: "kill", goal: 10, mode: 0 },
   ],
