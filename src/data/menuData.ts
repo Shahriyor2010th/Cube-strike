@@ -31,6 +31,9 @@ export const MODES: Choice[] = [
   { value: 4, title: "One Shot", desc: "one bullet, every hit kills" },
 ];
 
+/** Not in the mode list: it has its own button and map. */
+export const INVASION: Choice = { value: 5, title: "Invasion", desc: "hold the line against the robots" };
+
 /** value = team number in the engine; hazmat = suit color of that team */
 export const SIDES = [
   { value: 1, title: "Special Forces", hazmat: "Yellow suit" },
@@ -68,6 +71,13 @@ export const VOLUME: RangeSetting = { key: "vol", label: "Volume", min: 0, max: 
 export const TERRORIST_BOTS: RangeSetting = { key: "nt", label: "Terrorist bots", min: 0, max: 20, value: 4 };
 export const SF_BOTS: RangeSetting = { key: "ns", label: "Special Forces bots", min: 0, max: 20, value: 4 };
 
+/** Asked before every match of an online room */
+export const HOST_BOTS: readonly RangeSetting[] = [
+  { key: "bt", label: "Terrorist bots", min: 0, max: 10, value: 4 },
+  { key: "bs", label: "Special Forces bots", min: 0, max: 10, value: 4 },
+];
+export const HOST_TEAM: RangeSetting = { key: "ba", label: "Teammate bots", min: 0, max: 6, value: 3 };
+
 export const DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
 export const DEFAULT_DIFFICULTY = 1;
 
@@ -91,7 +101,7 @@ export const HELP_KEYS: ReadonlyArray<readonly [string, string]> = [
   ["G", "Drop weapon"],
   ["H", "Use medkit"],
   ["B", "Shop"],
-  ["E", "Plant the bomb (Classic)"],
+  ["E", "Plant the bomb (Classic), use an ammo container (Invasion)"],
   ["F5", "View from behind"],
   ["Tab", "Scoreboard"],
   ["Esc", "Pause"],
@@ -112,6 +122,7 @@ export const HELP_TOUCH: ReadonlyArray<readonly [string, string]> = [
   ["Person", "View from behind"],
   ["Shop", "Tap the SHOP text while it is open"],
   ["Plant", "Tap the PLANT THE BOMB text (Classic)"],
+  ["Ammo", "Tap the text near an ammo container (Invasion)"],
   ["Three lines", "Scoreboard, tap again to close"],
   ["Two bars", "Pause"],
 ];
@@ -122,6 +133,7 @@ export const TIPS: ReadonlyArray<readonly [string, string]> = [
   ["Classic mode", "One random terrorist carries the bomb and plants it at A or B. Planting takes 4 seconds, and the bomb explodes 22 seconds later. Special Forces win by stopping the terrorists or when the 3 minutes run out. A dropped bomb can be picked up by any terrorist."],
   ["One Shot", "Everyone is your enemy and has a Desert Eagle with one bullet and a katana. Every hit kills, and every kill gives you one more bullet. If you miss, only the katana is left. The first player with 15 kills wins, or the best one after 5 minutes. After coming back you are safe for 1.5 seconds, until you attack."],
   ["Gun Game", "Everyone is your enemy and starts with the UZI Pro. Every 3 kills give you the next of 12 weapons. The last one is the katana: the first player to get a katana kill wins. There is no shop, and spare ammo never runs out. After 20 minutes the highest level wins."],
+  ["Invasion", "Robots attack in waves, and the shop opens between them. The green containers behind the sandbags fill all your weapons 5 times. An empty one can be refilled for $5000. Online, up to 10 players defend the line together."],
   ["Shop", isTouch
     ? "Tap SHOP in the first 25 seconds of a round. Win rounds and get kills to earn money."
     : "Press B in the first 25 seconds of a round. Win rounds and get kills to earn money."],

@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { MainScreen } from "../screens/MainScreen";
 import { MultiplayerScreen } from "../screens/MultiplayerScreen";
+import { BotsScreen, KindScreen } from "../screens/HostScreens";
 import { SideScreen, StartScreen } from "../screens/StartScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { EndScreen, PauseScreen, ShopScreen } from "../screens/OtherScreens";
@@ -15,8 +16,10 @@ function MenuBase() {
     <div id="menu" className="m-land">
       <MainScreen />
       <MultiplayerScreen />
+      <KindScreen />
       <StartScreen />
       <SideScreen />
+      <BotsScreen />
       <SettingsScreen />
       <ShopScreen />
       <PauseScreen />

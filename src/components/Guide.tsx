@@ -12,7 +12,7 @@ const EVERYTHING = ["match", ...Object.keys(SCREEN_GUIDE)];
 /** Buttons that send her away in a hurry: the match begins, or her own page opens */
 const HURRY = "#b-go, #m-inv, #shopdone, .tasks > button";
 /** Where she stands on a page while she only keeps company; at the top of the others */
-const STAY: Readonly<Record<string, Scene["stay"]>> = { "s-shop": "shop", "s-pause": "corner", "s-end": "corner" };
+const STAY: Readonly<Record<string, Scene["stay"]>> = { "s-shop": "shop", "s-pause": "corner", "s-end": "corner", "s-kind": "foot", "s-bots": "foot" };
 const MIN_TIME = 2800;
 const MAX_TIME = 10_000;
 

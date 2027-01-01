@@ -30,6 +30,7 @@ export const SCREEN_GUIDE: Readonly<Record<string, readonly Step[]>> = {
     { at: "#shopgrid .item", text: "Buy weapons and armor here. Kills and won rounds bring money." },
     { at: "#shopdone", text: "Done shopping? Press PLAY!" },
   ],
+  "s-kind": [{ at: "#k-inv", text: "Play the usual modes, or defend the line together with your friends!" }],
   "s-end": [{ text: "Well played! Every match gives you XP, and my daily tasks give even more." }],
 };
 
@@ -66,6 +67,7 @@ export const ONE_SHOT_GUIDE: readonly MatchStep[] = [
 export const INVASION_GUIDE: readonly MatchStep[] = [
   { text: "The robots come from the city. Stay behind the sandbags and stop them!", keys: [] },
   { at: "#hint", text: "Every kill gives money. The shop is open only between the waves.", keys: ["KeyB"] },
+  { text: "Out of ammo? The green containers behind you fill all your weapons.", keys: ["KeyE"] },
   { text: "If you fall, your team can still save the wave, and you come back after it.", keys: [] },
 ];
 

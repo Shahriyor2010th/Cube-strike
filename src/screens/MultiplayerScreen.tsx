@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { WaitingTip } from "../components/Waiting";
-import { MAPS, MODES } from "../data/menuData";
+import { INVASION, MAPS, MODES } from "../data/menuData";
 import { t } from "../i18n";
 import { cancelRequest, connect, createRoom, disconnect, joinRoom, savedName, toMainMenu, useSession } from "../net/session";
 
+const ROOM_MODES = [...MODES, INVASION];
 const CODE = { type: "text", inputMode: "numeric", autoComplete: "off", pattern: "[0-9]{7,12}", required: true } as const;
 const digits = (text: string) => text.replace(/\D/g, "").slice(0, 12); // a pasted code may contain spaces
 
@@ -123,11 +124,14 @@ function JoinForm({ onBack }: { onBack: () => void }) {
   );
 }
 
-const titleOf = (list: typeof MAPS, value: number) => t(list.find((c) => c.value === value)?.title ?? "");
+const titleOf = (list: typeof MAPS, value: number) => {
+  const choice = list.find((c) => c.value === value);
+  return choice ? t(choice.title) : "";
+};
 
 function PublicRooms() {
   const { rooms } = useSession();
-  const [modes, setModes] = useState(() => MODES.map((m) => m.value));
+  const [modes, setModes] = useState(() => ROOM_MODES.map((m) => m.value));
   const toggle = (mode: number) => setModes(modes.includes(mode) ? modes.filter((m) => m !== mode) : [...modes, mode]);
   const shown = rooms.filter((room) => modes.includes(room.mode));
   return (
@@ -135,7 +139,7 @@ function PublicRooms() {
       <h2>{t("Public rooms")}</h2>
       <fieldset>
         <legend>{t("Modes")}</legend>
-        {MODES.map(({ value, title }) => (
+        {ROOM_MODES.map(({ value, title }) => (
           <label key={value}>
             <input type="checkbox" checked={modes.includes(value)} onChange={() => toggle(value)} />
             {t(title)}
@@ -148,7 +152,7 @@ function PublicRooms() {
           <li key={room.id}>
             <div>
               <b>{room.name}</b>
-              <small>{titleOf(MAPS, room.map)} · {titleOf(MODES, room.mode)}</small>
+              <small>{[titleOf(MAPS, room.map), titleOf(ROOM_MODES, room.mode)].filter(Boolean).join(" · ")}</small>
             </div>
             <span>{room.players}/{room.max}</span>
             <button className="big" disabled={room.players >= room.max} onClick={() => joinRoom({ id: room.id })}>

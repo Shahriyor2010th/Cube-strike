@@ -9,8 +9,8 @@ export interface Scene {
   at?: string;
   /** during a match she stays in the corner */
   play: boolean;
-  /** she only keeps company: small at the top of a page, in the lower right corner, or at this part (0 to 1) of the main menu */
-  stay?: "page" | "shop" | "corner" | number;
+  /** she only keeps company: small at the top or at the foot of a page, in the lower right corner, or at this part (0 to 1) of the main menu */
+  stay?: "page" | "shop" | "foot" | "corner" | number;
   bubble: ReactNode;
   /** another bubble in the same place */
   bubbleId?: number;
@@ -47,6 +47,11 @@ function findPlace({ at, play, stay }: Scene): Place {
   const spot = rect?.width ? rect : undefined;
   const group = width + GAP + bubbleWidth;
 
+  // at the foot of a page, left of its buttons
+  if (stay === "foot") {
+    const x = Math.max(GAP, (innerWidth - 1040) / 2);
+    return { x, y: innerHeight - height - (low ? 4 : 24), width, side: 1, aim: 0, bubble: { x: x + width + GAP, width: bubbleWidth } };
+  }
   // at the top of a page next to its title, or in the lower right corner
   if (small || corner) {
     const x = innerWidth * (corner ? 0.98 : stay === "shop" ? 0.66 : 0.88) - width;

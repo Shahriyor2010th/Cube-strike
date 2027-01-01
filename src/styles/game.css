@@ -82,6 +82,22 @@ body:not(.ready) #s-main button { opacity: .45; pointer-events: none; }
 #p-note { min-height: 22px; color: var(--ac); }
 
 .btns { display: flex; gap: 12px; }
+
+/* online, pages of the host: kind of match and number of bots */
+.page > .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-content: center; }
+.kinds button { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 4px; max-height: 100%; min-height: 0; padding: 0 0 16px; overflow: hidden; background: var(--plate); border: 2px solid var(--line); border-radius: 4px; box-shadow: var(--edge); color: inherit; font: inherit; cursor: pointer; }
+.kinds button:hover, .kinds button:focus-visible { border-color: #c8372f; }
+.kinds #k-inv:hover, .kinds #k-inv:focus-visible { border-color: #d99a24; }
+.kinds img { width: 100%; height: 100%; min-height: 90px; max-height: 300px; object-fit: cover; }
+.kinds b { margin-top: 10px; font: 400 clamp(19px, 3vw, 30px)/1.1 var(--display); letter-spacing: .03em; }
+.kinds small { padding: 0 12px; color: var(--dim); font-size: 15px; }
+#s-bots > main { display: grid; align-content: center; justify-items: center; }
+#s-bots main > div { display: grid; gap: 26px; width: min(560px, 100%); }
+#s-bots label { display: grid; gap: 10px; text-align: left; font-size: 20px; font-weight: 600; }
+#s-bots label span { display: flex; align-items: center; gap: 18px; }
+#s-bots label b { min-width: 1.4em; color: var(--ac); font-size: 34px; line-height: 1; text-align: center; }
+#s-bots input { flex: 1; height: 30px; accent-color: #c8372f; }
+#menu #s-bots[data-inv="1"] .only-classic, #menu #s-bots:not([data-inv="1"]) .only-inv { display: none; }
 #menu .big { padding: 12px 32px; background: linear-gradient(var(--blood), var(--blood2)); color: #fff; border: 2px solid #3a0c0b; border-radius: 3px; box-shadow: var(--edge), 0 2px 6px #0006; font-weight: 700; font-size: 17px; cursor: pointer; transition: filter .15s, border-color .15s; }
 #menu .sec { background: var(--steel); color: var(--fg); border-color: #16181a; }
 #menu .big:hover { filter: brightness(1.18); }
