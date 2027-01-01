@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 
-export type Mood = "idle" | "wave" | "talk" | "point" | "cheer" | "walk" | "run";
+export type Mood = "idle" | "wave" | "talk" | "point" | "cheer" | "walk" | "run" | "sad" | "scared" | "dance" | "look" | "stretch" | "sleep" | "dizzy";
 
 interface Props {
   mood?: Mood;
@@ -68,6 +68,8 @@ export function MissSeconds({ mood = "idle", side = 1, aim = 0 }: Props) {
         <g transform="translate(80 82)"><path className="second" style={{ animationDelay: `${-seconds}s` }} d="M0 7v-41" /><circle r="4" /></g>
       </g>
       <Arm name="l" /><Arm name="r" />
+      <g className="zzz"><text x="118" y="30">z</text><text x="134" y="14">Z</text></g>
+      <g className="stars">{[0, 120, 240].map((a) => <path key={a} d="m0-7 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" transform={`rotate(${a} 0 0) translate(34 0)`} />)}</g>
     </svg>
   );
 }

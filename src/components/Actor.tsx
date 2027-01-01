@@ -9,7 +9,12 @@ export interface Scene {
   at?: string;
   /** during a match she stays in the corner */
   play: boolean;
+  /** she only keeps company: small at the top of a page, in the lower right corner, or at this part (0 to 1) of the main menu */
+  stay?: "page" | "shop" | "corner" | number;
   bubble: ReactNode;
+  /** another bubble in the same place */
+  bubbleId?: number;
+  onPoke?: () => void;
 }
 
 interface Place {
@@ -31,18 +36,27 @@ const WALK = 0.34; // pixels per millisecond
 const RUN = 1.1;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function findPlace({ at, play }: Scene): Place {
+function findPlace({ at, play, stay }: Scene): Place {
   const low = innerHeight <= 560;
-  const width = play ? (isTouch ? 58 : 96) : Math.max(84, Math.min(innerHeight * 0.18, 140));
+  const corner = stay === "corner" && !low;
+  const small = typeof stay === "string" && !corner;
+  const width = play ? (isTouch ? 46 : 92) : small ? (low ? 46 : 64) : Math.max(84, Math.min(innerHeight * 0.18, 140));
   const height = width * SHAPE;
   const bubbleWidth = low ? 230 : 290;
   const rect = at ? document.querySelector(at)?.getBoundingClientRect() : undefined;
   const spot = rect?.width ? rect : undefined;
   const group = width + GAP + bubbleWidth;
 
+  // at the top of a page next to its title, or in the lower right corner
+  if (small || corner) {
+    const x = innerWidth * (corner ? 0.98 : stay === "shop" ? 0.66 : 0.88) - width;
+    return { x, y: corner ? innerHeight - height - 20 : 6, width, side: -1, aim: 0, bubble: { x: x - GAP - bubbleWidth, width: bubbleWidth } };
+  }
+
   if (play || !spot) {
-    const x = !play ? Math.max(GAP, innerWidth * 0.75 - group / 2 - GAP) : isTouch ? (innerWidth - group) / 2 : 20;
-    const y = innerHeight - height - (play ? (isTouch ? 62 : 150) : low ? 14 : 60);
+    const free = innerWidth * 0.97 - group;
+    const x = play ? (isTouch ? 10 : 20) : Math.max(GAP, stay === undefined ? innerWidth * 0.75 - group / 2 - GAP : innerWidth * 0.4 + (free - innerWidth * 0.4) * Number(stay));
+    const y = play && isTouch ? 108 : innerHeight - height - (play ? 150 : low ? 14 : 60);
     const aim = spot ? angle(spot.left + spot.width / 2 - x - width, spot.top + spot.height / 2 - y - height * SHOULDER) : 0;
     return { x, y, width, side: 1, aim, bubble: { x: x + width + GAP, width: bubbleWidth }, spot };
   }
@@ -141,7 +155,7 @@ export function Actor({ scene, hurry, onGone }: { scene: Scene | null; hurry: bo
   const talking = place && scene && !hurry;
   return (
     <>
-      <div ref={box} className="actor">
+      <div ref={box} className={scene?.onPoke ? "actor free" : "actor"} onClick={scene?.onPoke}>
         <MissSeconds
           mood={talking ? scene.mood : move.mood}
           side={talking ? place.side : move.side}
@@ -151,12 +165,12 @@ export function Actor({ scene, hurry, onGone }: { scene: Scene | null; hurry: bo
       {talking && place.spot && (
         <div className="spot" style={{ left: place.spot.left - 6, top: place.spot.top - 6, width: place.spot.width + 12, height: place.spot.height + 12 }} />
       )}
-      {talking && <Bubble key={scene.id} place={place}>{scene.bubble}</Bubble>}
+      {talking && scene.bubble && <Bubble key={`${scene.id} ${scene.bubbleId}`} place={place} free={!!scene.onPoke}>{scene.bubble}</Bubble>}
     </>
   );
 }
 
-function Bubble({ place, children }: { place: Place; children: ReactNode }) {
+function Bubble({ place, free, children }: { place: Place; free: boolean; children: ReactNode }) {
   const { x, y, width, bubble } = place;
   const box = useRef<HTMLDivElement>(null);
   const mouth = y + width * SHAPE * SHOULDER;
@@ -168,7 +182,7 @@ function Bubble({ place, children }: { place: Place; children: ReactNode }) {
   return (
     <div
       ref={box}
-      className={bubble.x < x ? "bubble talk before" : "bubble talk"}
+      className={`bubble talk${bubble.x < x ? " before" : ""}${free ? " chat" : ""}`}
       role="status"
       style={{ left: bubble.x, top, width: bubble.width, "--tip": `${mouth - top}px` } as CSSProperties}
     >

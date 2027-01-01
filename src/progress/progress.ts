@@ -9,10 +9,13 @@ const KEY = "mix-strike-progress";
 const BOT_KILL = [5, 10, 15]; // easy, medium, hard
 const PLAYER_KILL = 20;
 const PLANT = 30;
+const WAVE = 30;
 const FINISH = 100;
 const WIN = 100;
 /** Kills and bombs give at most this much in one match, so a match gives 500 at most. */
 const ACTION_LIMIT = 300;
+/** Every wave stopped in Invasion raises that limit: these matches are long. */
+const WAVE_LIMIT = 60;
 /** A shorter match gives no XP for finishing and winning. */
 const MIN_SECONDS = 60;
 
@@ -28,6 +31,8 @@ export interface MatchReward {
 
 interface Saved {
   xp: number;
+  /** most waves stopped in one Invasion match */
+  best: number;
   /** the day of the tasks, and how far each of them is */
   day: number;
   counts: number[];
@@ -50,7 +55,7 @@ function load(): Saved {
   }
   const day = today();
   const counts = saved.day === day && Array.isArray(saved.counts) ? saved.counts : [];
-  return { xp: whole(saved.xp), day, counts: tasksOf(day).map((_, i) => whole(counts[i])) };
+  return { xp: whole(saved.xp), best: whole(saved.best), day, counts: tasksOf(day).map((_, i) => whole(counts[i])) };
 }
 
 let state: Progress = { ...load(), done: null, reward: null };
@@ -64,16 +69,16 @@ const set = (change: Partial<Progress>) => {
 function refresh(): void {
   const saved = load();
   const counts = saved.counts.map((n, i) => (state.day === saved.day ? Math.max(n, state.counts[i]) : n));
-  set({ xp: Math.max(state.xp, saved.xp), day: saved.day, counts });
+  set({ xp: Math.max(state.xp, saved.xp), best: Math.max(state.best, saved.best), day: saved.day, counts });
 }
 setInterval(refresh, 60_000);
 
-let match = { mode: 0, actions: 0, tasks: 0, startedAt: 0 };
+let match = { mode: 0, limit: ACTION_LIMIT, actions: 0, tasks: 0, startedAt: 0 };
 
 /** Adds XP and counts the events for the tasks. Saved at once, so nothing is lost when the page is closed. */
 function add(amount: number, ...events: TaskEvent[]): void {
   refresh();
-  const { day } = state;
+  const { day, best } = state;
   let { xp, done } = state;
   xp += amount;
   const counts = tasksOf(day).map((task, i) => {
@@ -88,21 +93,21 @@ function add(amount: number, ...events: TaskEvent[]): void {
   });
   set({ xp, counts, done });
   try {
-    localStorage.setItem(KEY, JSON.stringify({ v: 1, xp, day, counts }));
+    localStorage.setItem(KEY, JSON.stringify({ v: 1, xp, best, day, counts }));
   } catch {
     // storage is blocked: the progress lasts until the page is closed
   }
 }
 
 function action(amount: number, ...events: TaskEvent[]): void {
-  const xp = Math.min(amount, ACTION_LIMIT - match.actions);
+  const xp = Math.min(amount, match.limit - match.actions);
   match.actions += xp;
   add(xp, ...events);
 }
 
 const mixProgress = {
   start(mode: number): void {
-    match = { mode, actions: 0, tasks: 0, startedAt: performance.now() };
+    match = { mode, limit: ACTION_LIMIT, actions: 0, tasks: 0, startedAt: performance.now() };
     set({ done: null, reward: null });
   },
   kill(isPlayer: boolean, difficulty: number, headshot: boolean): void {
@@ -113,6 +118,13 @@ const mixProgress = {
   plant(): void {
     action(PLANT, "plant");
   },
+  /** A wave of Invasion was stopped. */
+  wave(number: number): void {
+    match.limit += WAVE_LIMIT;
+    set({ best: Math.max(state.best, number) });
+    action(WAVE);
+  },
+  best: () => state.best,
   /** The match is over. Without enemies there is nothing to win. */
   end(won: boolean, hadEnemies: boolean): void {
     const counts = hadEnemies && performance.now() - match.startedAt >= MIN_SECONDS * 1000;
@@ -122,7 +134,7 @@ const mixProgress = {
     else if (finish) add(finish, "finish");
     const { actions, tasks } = match;
     const total = finish + win + actions + tasks;
-    set({ done: null, reward: { total, finish, win, actions, limit: actions >= ACTION_LIMIT, tasks } });
+    set({ done: null, reward: { total, finish, win, actions, limit: actions >= match.limit, tasks } });
   },
 };
 
@@ -137,4 +149,5 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 };
+export const getProgress = () => state;
 export const useProgress = () => useSyncExternalStore(subscribe, () => state);

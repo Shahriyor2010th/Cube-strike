@@ -46,6 +46,37 @@
 .ms.cheer .leg.l { rotate: 14deg; }
 .ms.cheer .leg.r { rotate: -14deg; }
 
+/* feelings */
+.ms.sad .mouth { scale: .8 -.7; translate: 0 10px; }
+.ms.sad .body { animation: ms-droop 2.6s ease-in-out infinite; }
+.ms.sad .arm.r { rotate: 78deg; }
+.ms.sad .arm.l { rotate: 102deg; }
+.ms.scared { animation: ms-shake .09s linear infinite alternate; }
+.ms.scared .arm.r { rotate: 215deg; }
+.ms.scared .arm.l { rotate: -35deg; }
+.ms.scared .mouth { scale: .5 1; }
+.ms.scared .eye { scale: 1.15; animation: none; }
+.ms.dance .body { animation: ms-twist .5s ease-in-out infinite alternate; }
+.ms.dance .arm.r { animation: ms-hooray .5s ease-in-out infinite alternate; }
+.ms.dance .arm.l { animation: ms-explain .5s ease-in-out infinite alternate; }
+.ms.dance .leg.l { animation: ms-kick .5s ease-in-out infinite alternate; }
+.ms.dance .leg.r { animation: ms-kick .5s ease-in-out infinite alternate-reverse; }
+.ms.look .face { animation: ms-look 3.2s ease-in-out infinite; }
+.ms.look .arm.r { rotate: -40deg; }
+.ms.stretch .arm.r { rotate: -70deg; }
+.ms.stretch .arm.l { rotate: 250deg; }
+.ms.stretch .body { animation: ms-stretch 1.6s ease-in-out infinite; }
+.ms.sleep .eye { scale: 1 .08; animation: none; }
+.ms.sleep .mouth { scale: .4 .6; }
+.ms.sleep .body { animation: ms-doze 3s ease-in-out infinite; }
+.ms.dizzy .body { animation: ms-sway .35s ease-in-out infinite alternate; }
+.ms.dizzy .eye { animation: ms-second .6s linear infinite; }
+.ms :is(.zzz, .stars) { display: none; }
+.ms.sleep .zzz { display: inline; animation: ms-zzz 2.4s ease-in-out infinite; }
+.ms .zzz text { fill: #fff; font: 700 22px var(--display); }
+.ms.dizzy .stars { display: inline; transform: translate(80px, 20px) scale(1, .35); }
+.ms .stars path { fill: #ffd34a; stroke: var(--ink); stroke-width: 1.5; }
+
 /* on the way */
 .ms:is(.walk, .run) { --step: .36s; --swing: 26deg; }
 .ms.run { --step: .13s; --swing: 48deg; rotate: calc(var(--dir) * 11deg); }
@@ -57,6 +88,14 @@
 .ms.run .dust { opacity: .7; transform: translateX(80px) scaleX(var(--dir)) translateX(-80px); }
 .ms.run .dust circle { transform-box: fill-box; transform-origin: center; animation: ms-dust .3s linear infinite; }
 
+@keyframes ms-droop { 0%, 100% { transform: rotate(5deg) translateY(3px); } 50% { transform: rotate(8deg) translateY(5px); } }
+@keyframes ms-shake { from { transform: translateX(-1.5%); } to { transform: translateX(1.5%); } }
+@keyframes ms-twist { from { transform: rotate(-11deg) translateX(-5px); } to { transform: rotate(11deg) translateX(5px); } }
+@keyframes ms-kick { from { rotate: -6deg; } to { rotate: 30deg; } }
+@keyframes ms-look { 0%, 100% { translate: 5px 0; } 25%, 40% { translate: -9px 0; } 60%, 85% { translate: 10px 0; } }
+@keyframes ms-stretch { 50% { transform: scale(.94, 1.08); } }
+@keyframes ms-doze { 50% { transform: rotate(7deg); } }
+@keyframes ms-zzz { from { translate: 0 8px; opacity: 0; } 50% { opacity: 1; } to { translate: 6px -12px; opacity: 0; } }
 @keyframes ms-second { to { rotate: 360deg; } }
 @keyframes ms-blink { 0%, 93%, 100% { scale: 1; } 96% { scale: 1 .1; } }
 @keyframes ms-breathe { 50% { transform: scale(1.02, .98); } }
@@ -79,6 +118,7 @@
 
 /* ---------- her way over the screen (Actor.tsx) ---------- */
 .actor { --ms: 100%; position: fixed; z-index: 13; left: 0; top: 0; width: 0; translate: -400px 0; pointer-events: none; filter: drop-shadow(0 4px 5px #0009); }
+.actor.free { pointer-events: auto; cursor: pointer; }
 .spot { position: fixed; z-index: 12; border: 3px solid #ffd34a; border-radius: 8px; pointer-events: none; animation: spot .8s ease-in-out infinite alternate; }
 @keyframes spot { to { box-shadow: 0 0 18px #ffd34acc; scale: 1.015; } }
 
@@ -95,8 +135,9 @@
 .bubble button:focus-visible { outline: 3px solid #211c1f; outline-offset: 2px; }
 .bubble small { display: block; color: #6b5c3f; font-size: 12px; }
 @keyframes bubble { from { opacity: 0; scale: .7; } }
-body:not(.paused) .bubble.talk { pointer-events: none; }
+body:not(.paused) .bubble.talk, .bubble.chat { pointer-events: none; }
 .touch:not(.paused) .bubble.talk { padding: 6px 10px; font-size: 13px; pointer-events: auto; touch-action: none; }
+.touch:not(.paused) .bubble.talk:not(:has(small)) { pointer-events: none; }
 
 /* ---------- daily tasks host (DailyTasks.tsx) ---------- */
 .host { --ms: 72px; display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }

@@ -2,7 +2,14 @@ import squad from "../assets/squad.webp";
 import { DailyTasks } from "../components/DailyTasks";
 import { RankBar } from "../components/Rank";
 import { MissSeconds } from "../components/MissSeconds";
+import { useProgress } from "../progress/progress";
 import { language, switchLanguage, t } from "../i18n";
+
+/** The best result under the name of the mode */
+function BestWave() {
+  const { best } = useProgress();
+  return <small>{best ? t("Best: wave {0}", best) : t("Stop the robots")}</small>;
+}
 
 /** Name and buttons on the left, the three playable characters on the right. */
 export function MainScreen() {
@@ -15,6 +22,7 @@ export function MainScreen() {
       <div className="sub">{t("Welcome to the mixed battles")}</div>
       <div className="col">
         <button className="big" id="m-start">{t("START")}</button>
+        <button className="big" id="m-inv">{t("INVASION")}<BestWave /></button>
         <button className="big sec" id="m-set">{t("SETTINGS")}</button>
         <button className="big sec" id="m-multi">{t("MULTIPLAYER")}</button>
       </div>

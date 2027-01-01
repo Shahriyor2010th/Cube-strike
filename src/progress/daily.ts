@@ -1,7 +1,7 @@
 /** The daily tasks. Every text also needs a Russian one in src/i18n/ru.ts. */
 export const TASK_XP = 100;
 
-/** What the engine reports; the modes are 0 team fight, 1 deadly fight, 2 classic, 3 gun game, 4 one shot */
+/** What the engine reports; the modes are 0 team fight, 1 deadly fight, 2 classic, 3 gun game, 4 one shot, 5 invasion */
 export type TaskEvent = "kill" | "headshot" | "plant" | "finish" | "win";
 
 export interface Task {

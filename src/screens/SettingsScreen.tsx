@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ButtonEditor } from "../components/ButtonEditor";
+import { setCompanion, useCompanion } from "../companion/brain";
 import { restartGuide } from "../components/Guide";
 import { RangeField } from "../components/RangeField";
 import {
@@ -25,6 +26,7 @@ const TABS = ["Game", "Bots", "Controls", "How to play", "Credits"] as const;
 export function SettingsScreen() {
   const [tab, setTab] = useState(0);
   const [editing, setEditing] = useState(false);
+  const { enabled } = useCompanion();
   return (
     <div className="scr page" id="s-set">
       <header>
@@ -46,6 +48,7 @@ export function SettingsScreen() {
             <RangeField s={VOLUME} />
             <label>{t("Auto aim")} <input type="checkbox" data-k="aa" defaultChecked={isTouch} /></label>
             <label>{t("Damage teammates")} <input type="checkbox" data-k="ff" /></label>
+            <label>{t("Miss Seconds keeps me company until level 5")} <input type="checkbox" checked={enabled} onChange={(e) => setCompanion(e.target.checked)} /></label>
           </section>
 
           <section hidden={tab !== 1}>

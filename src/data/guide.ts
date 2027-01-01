@@ -12,6 +12,7 @@ export const SCREEN_GUIDE: Readonly<Record<string, readonly Step[]>> = {
   "s-main": [
     { text: "Hi, I'm Miss Seconds! Welcome to Mix-Strike. Let me show you around, it takes only a few seconds." },
     { at: "#m-start", text: "Here you start a match with bots." },
+    { at: "#m-inv", text: "Invasion! Hold the line against waves of robots, as long as you can." },
     { at: "#m-multi", text: "Here you play online with your friends." },
     { at: "#m-set", text: "Sound, bots and controls are in here." },
     { at: ".tasks > button", text: "And I have three tasks for you every day. They give XP! Now press START when you are ready." },
@@ -59,6 +60,13 @@ export const ONE_SHOT_GUIDE: readonly MatchStep[] = [
   { text: "This is One Shot! You have one bullet, and every hit kills.", keys: ["mouse"] },
   { text: "Each kill gives you one more bullet. If you miss, get close with the katana!", keys: [] },
   { text: "The first one with 15 kills wins. I'd better hide!", keys: [] },
+];
+
+/** The rules of Invasion, shown in the first match of that mode */
+export const INVASION_GUIDE: readonly MatchStep[] = [
+  { text: "The robots come from the city. Stay behind the sandbags and stop them!", keys: [] },
+  { at: "#hint", text: "Every kill gives money. The shop is open only between the waves.", keys: ["KeyB"] },
+  { text: "If you fall, your team can still save the wave, and you come back after it.", keys: [] },
 ];
 
 /** Loading and waiting */

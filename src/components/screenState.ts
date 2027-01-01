@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
 
-/** Empty until the engine is ready, then the visible menu page ("s-main", ...), or "match" while the player plays. The engine shows pages with style.display. */
+/** Empty until the engine is ready, then the visible menu page ("s-main", ...), "match" while the player plays, "dead" while watching. The engine shows pages with style.display. */
 function screen(): string {
   const menu = document.getElementById("menu");
   if (!menu || !document.body.classList.contains("ready")) return "";
-  if (menu.style.display === "none") return document.body.dataset.play?.includes("dead") ? "" : "match";
+  if (menu.style.display === "none") return document.body.dataset.play?.includes("dead") ? "dead" : "match";
   return [...menu.children].find((page) => (page as HTMLElement).style.display === "flex")?.id ?? "";
 }
 
