@@ -354,10 +354,19 @@ body.paused .h { opacity: 0; }
 .tb { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 150px; padding: 6px 16px; background: #000b; border-bottom: 4px solid var(--c); }
 .tb small { font-size: 15px; white-space: nowrap; }
 .tb b { font-size: 30px; line-height: 1; }
-#tm { padding: 6px 20px; background: #000d; border-bottom: 4px solid #fff; font-size: 28px; line-height: 1.1; text-align: center; }
+#tm { white-space: nowrap; padding: 6px 20px; background: #000d; border-bottom: 4px solid #fff; font-size: 28px; line-height: 1.1; text-align: center; }
 #tm small { display: block; font-size: 13px; color: var(--dim); white-space: nowrap; }
 #tm.low { color: var(--red); }
 #kd { grid-column: 1 / 4; justify-self: center; padding: 3px 14px; background: #000a; border-radius: 0 0 6px 6px; font-size: 14px; }
+
+/* life of a boss (Invasion) */
+#boss { left: 50%; top: 92px; transform: translate(-50%); width: min(460px, 46vw); text-align: center; }
+#boss[hidden] { display: none; }
+#boss b { display: block; font-size: 19px; line-height: 1.2; letter-spacing: 1px; color: #ffb199; }
+#boss i { display: block; height: 13px; margin: 3px 0; padding: 2px; background: #000c; border: 1px solid #ff6b4a88; border-radius: 3px; }
+#boss u { display: block; height: 100%; width: 100%; background: linear-gradient(#ff7a4d, #b3200f); border-radius: 1px; transition: width .15s; }
+#boss small { font-size: 13px; color: #f4e3d0; }
+body:has(#boss:not([hidden])) #hint { top: 166px; }
 
 #flash, #fb { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
 #flash { background: #e24b3a; }

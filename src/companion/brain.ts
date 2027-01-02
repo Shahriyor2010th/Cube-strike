@@ -46,10 +46,14 @@ interface GameState {
   terrorist: boolean;
 }
 interface GameEvents {
-  kill: { name: string; head: boolean; katana: boolean };
-  death: { name: string; weapon: number };
+  /** clock: a copy of Miss Seconds, see Invasion */
+  kill: { name: string; head: boolean; katana: boolean; clock: boolean };
+  death: { name: string; weapon: number; clock: boolean };
   round: { result: "win" | "lose" | "draw" };
-  wave: { number: number; titan: boolean };
+  wave: { number: number; boss: boolean; clocks: boolean };
+  /** kind: see BOSS_LINES; again: it was here before */
+  boss: { kind: number; again: boolean };
+  bossDown: { kind: number };
   end: { result: "win" | "lose" | "draw"; kills: number; deaths: number };
 }
 
@@ -123,7 +127,7 @@ const level = () => standing(getProgress().xp).level;
 const MOODS: Partial<Record<Topic, Mood>> = {
   morning: "wave", day: "wave", evening: "wave", night: "wave", longAway: "wave", bye: "wave", multiplayer: "wave",
   win: "dance", winStreak: "dance", roundWin: "dance", record: "cheer", levelUp: "cheer", streak: "cheer", firstKill: "cheer", katana: "cheer", revenge: "cheer", headshot: "cheer", leading: "cheer", gunLevel: "cheer",
-  lose: "sad", death: "sad", loseStreak: "sad", hurt: "scared", lastOne: "scared", titan: "scared", bestWave: "cheer", waveStopped: "dance", bombBad: "scared", dizzy: "dizzy", away: "sleep",
+  lose: "sad", death: "sad", loseStreak: "sad", hurt: "scared", lastOne: "scared", bossWarning: "scared", bossCrawler: "scared", bossFurnace: "scared", bossWorm: "scared", bossAirship: "scared", bossAlarm: "scared", bossAgain: "scared", bossDown: "dance", clocks: "scared", clockDeath: "sad", clockKill: "cheer", bestWave: "cheer", waveStopped: "dance", bombBad: "scared", dizzy: "dizzy", away: "sleep",
 };
 
 interface Speech {
@@ -316,11 +320,18 @@ function matchTick(game: GameState): void {
   }
 }
 
+/** In the order in which the bosses come */
+const BOSS_LINES: Topic[] = ["bossCrawler", "bossFurnace", "bossWorm", "bossAirship", "bossAlarm"];
+
 const EVENTS: { [E in keyof GameEvents]: (data: GameEvents[E]) => void } = {
-  kill({ name, head, katana }) {
+  kill({ name, head, katana, clock }) {
     match.kills++;
     match.row++;
     match.deathsInRow = 0;
+    if (clock) {
+      if (chance(0.5)) say("clockKill", 1);
+      return;
+    }
     const args = [name, match.row];
     if (name === match.lastKiller) {
       match.lastKiller = "";
@@ -332,9 +343,10 @@ const EVENTS: { [E in keyof GameEvents]: (data: GameEvents[E]) => void } = {
     else if (head && chance(0.7)) say("headshot", 1, args);
     else if (chance(0.5)) say("kill", 1, [name, match.kills]);
   },
-  death({ name, weapon }) {
+  death({ name, weapon, clock }) {
     match.row = 0;
     match.deathsInRow++;
+    if (clock) return void say("clockDeath", 2);
     if (!name) return;
     match.lastKiller = name;
     const times = (match.killers.get(name) ?? 0) + 1;
@@ -352,9 +364,16 @@ const EVENTS: { [E in keyof GameEvents]: (data: GameEvents[E]) => void } = {
     if (window.mixGame?.().mode === INVASION) say("waveStopped", 2);
     else say(result === "win" ? "roundWin" : "roundLose", 2);
   },
-  wave({ number, titan }) {
-    if (titan) say("titan", 2);
+  wave({ number, boss, clocks }) {
+    if (boss) say("bossWarning", 2);
+    else if (clocks) say("clocks", 2);
     else if (number > 1) say("wave", 1, [number]);
+  },
+  boss({ kind, again }) {
+    say(again && chance(0.5) ? "bossAgain" : BOSS_LINES[kind], 2);
+  },
+  bossDown() {
+    say("bossDown", 2);
   },
   end({ result, kills }) {
     playing = false;

@@ -10,6 +10,7 @@ function HudBase() {
       <div id="hp" className="h" />
       <div id="wp" className="h" />
       <div id="score" className="h" />
+      <div id="boss" className="h" hidden />
       <div id="feed" className="h" />
       <div id="cross" className="h">+</div>
       <div id="flash" />

@@ -60,6 +60,12 @@
 .touch #tm { padding: 2px 10px; font-size: 18px; border-bottom-width: 3px; }
 .touch #tm small { font-size: 10px; }
 .touch #kd { padding: 0 10px; font-size: 11px; }
+.touch #boss { top: 62px; width: min(260px, 36vw); }
+.touch #boss b { font-size: 13px; }
+.touch #boss i { height: 9px; margin: 1px 0; }
+.touch #boss small { display: block; font-size: 10px; line-height: 1.2; }
+.touch:has(#boss:not([hidden])) #hint { top: 112px; }
+.touch:has(#boss:not([hidden])) #msg { top: 34%; }
 
 /* weapon row: tap to use */
 .touch #guns { left: calc(var(--l) + 146px); right: calc(var(--r) + 204px); top: auto; bottom: var(--b); flex-direction: row; justify-content: center; gap: 4px; }

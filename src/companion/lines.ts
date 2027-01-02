@@ -149,6 +149,21 @@ export const LINES = {
     ["Wave {0}. Short bursts, aim for the heads.", "Волна {0}. Короткие очереди, целься в голову."],
     ["Deep breath. Wave {0} starts now.", "Глубокий вдох. Волна {0} начинается."],
   ],
+  clocks: [
+    ["Wait, that's ME out there?! The robots made copies! Don't let them stand next to you!", "Стой, это же Я?! Роботы сделали мои копии! Не давай им стоять рядом!"],
+    ["Hear the ticking? Those are fake Miss Seconds. Two seconds beside you, and boom!", "Слышишь тиканье? Это фальшивые Мисс Секунды. Две секунды рядом с тобой, и бум!"],
+  ],
+  clockKill: [
+    ["That copy had my shoes! Well, not anymore.", "У этой копии были мои туфли! Ну, теперь уже нет."],
+    ["There is only one Miss Seconds, and she is talking to you.", "Мисс Секунда только одна, и она с тобой разговаривает."],
+    ["Time is up for that one!", "А вот её время вышло!"],
+    ["Strange feeling, cheering for that. Good shot!", "Странно такому радоваться. Меткий выстрел!"],
+  ],
+  clockDeath: [
+    ["I'm so sorry! That was not me, I promise. Shoot them before they get close!", "Прости! Это была не я, честно. Стреляй, пока они далеко!"],
+    ["When the red circle appears, run! Get away and the fuse stops.", "Увидишь красный круг, беги! Отбежишь подальше, и таймер остановится."],
+    ["Never let a clock hug you. Except me.", "Не давай часам себя обнимать. Кроме меня."],
+  ],
   waveStopped: [
     ["The line holds! Time to shop.", "Линия держится! Пора за покупками."],
     ["Scrap metal everywhere. Beautiful!", "Кругом металлолом. Красота!"],
@@ -164,10 +179,38 @@ export const LINES = {
     ["They needed a whole army to stop you. I'm proud!", "Чтобы тебя остановить, понадобилась целая армия. Горжусь!"],
     ["A new record! The robots will talk about you.", "Новый рекорд! Роботы ещё будут о тебе рассказывать."],
   ],
-  titan: [
-    ["Oh no, that one is BIG. Everybody, shoot the titan!", "Ой, какой ОГРОМНЫЙ. Все стреляйте в титана!"],
-    ["A titan! It is slow. Use that!", "Титан! Он медленный. Пользуйся этим!"],
-    ["Aim for the titan's head, and stay in cover!", "Целься титану в голову и не выходи из укрытия!"],
+  bossWarning: [
+    ["Do you feel the ground shake? Something big is coming!", "Чувствуешь, земля дрожит? Идёт что-то огромное!"],
+    ["A boss! Everybody, stay together!", "Босс! Все держитесь вместе!"],
+  ],
+  bossCrawler: [
+    ["A tank with legs! Shoot the red eyes, and leave the red circles!", "Танк с ногами! Стреляй в красные глаза и уходи из красных кругов!"],
+    ["Six legs and one cannon. Aim at the red eyes!", "Шесть ног и одна пушка. Целься в красные глаза!"],
+  ],
+  bossFurnace: [
+    ["It is a walking oven! Keep away from the flames and shoot the fire in its belly!", "Это ходячая печь! Держись подальше от огня и стреляй ей в живот!"],
+    ["Hot, hot, hot! Step back when it lifts the flamethrower!", "Горячо, горячо! Отходи, когда он поднимает огнемёт!"],
+  ],
+  bossWorm: [
+    ["It digs! When the ground shakes under you, run!", "Он роет! Если земля дрожит под ногами, беги!"],
+    ["A worm with a drill. Who builds these things?! Shoot the yellow lamps!", "Червь с буром. Кто такое строит?! Стреляй в жёлтые лампы!"],
+  ],
+  bossAirship: [
+    ["Look up! Stay out of its light, and shoot the engines!", "Смотри вверх! Не стой в луче и стреляй по двигателям!"],
+    ["It drops bombs along the red line. Step aside!", "Он бросает бомбы вдоль красной полосы. Шаг в сторону!"],
+  ],
+  bossAlarm: [
+    ["That is the meanest clock I have ever seen. We are NOT related!", "Это самые злые часы, что я видела. Мы НЕ родственники!"],
+    ["When it rings for help, shoot the bells! And jump over the sound wave!", "Когда он зовёт на помощь, стреляй по звонкам! И прыгай через звуковую волну!"],
+  ],
+  bossAgain: [
+    ["Not you again! It looks stronger this time...", "Опять ты! Кажется, теперь он сильнее..."],
+    ["It is back, with new armor. We know its weak points already!", "Он вернулся, да ещё с новой бронёй. Но слабые места мы уже знаем!"],
+  ],
+  bossDown: [
+    ["BOOM! You did it! What a pile of scrap!", "БУМ! Получилось! Вот это гора металлолома!"],
+    ["The boss is down! I stopped the clock just to watch that.", "Босс повержен! Я даже часы остановила, чтобы посмотреть."],
+    ["Goodbye, big one! Spend that money on something nice.", "Прощай, громадина! Потрать деньги на что-нибудь хорошее."],
   ],
   startOneShot: [
     ["One bullet. Wait for the perfect moment.", "Одна пуля. Дождись идеального момента."],
