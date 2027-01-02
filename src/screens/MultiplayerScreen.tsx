@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { WaitingTip } from "../components/Waiting";
 import { INVASION, MAPS, MODES } from "../data/menuData";
 import { t } from "../i18n";
+import { INVASION_LEVEL } from "../progress/levels";
+import { useInvasionOpen } from "../progress/progress";
 import { cancelRequest, connect, createRoom, disconnect, joinRoom, savedName, toMainMenu, useSession } from "../net/session";
 
 const ROOM_MODES = [...MODES, INVASION];
@@ -131,6 +133,7 @@ const titleOf = (list: typeof MAPS, value: number) => {
 
 function PublicRooms() {
   const { rooms } = useSession();
+  const invasionOpen = useInvasionOpen();
   const [modes, setModes] = useState(() => ROOM_MODES.map((m) => m.value));
   const toggle = (mode: number) => setModes(modes.includes(mode) ? modes.filter((m) => m !== mode) : [...modes, mode]);
   const shown = rooms.filter((room) => modes.includes(room.mode));
@@ -148,18 +151,22 @@ function PublicRooms() {
       </fieldset>
       {shown.length === 0 && <p>{t(rooms.length ? "No public rooms with these modes." : "There are no public rooms right now. Host one!")}</p>}
       <ul>
-        {shown.map((room) => (
+        {shown.map((room) => {
+          const full = room.players >= room.max;
+          const locked = room.mode === INVASION.value && !invasionOpen;
+          return (
           <li key={room.id}>
             <div>
               <b>{room.name}</b>
               <small>{[titleOf(MAPS, room.map), titleOf(ROOM_MODES, room.mode)].filter(Boolean).join(" · ")}</small>
             </div>
             <span>{room.players}/{room.max}</span>
-            <button className="big" disabled={room.players >= room.max} onClick={() => joinRoom({ id: room.id })}>
-              {t(room.players >= room.max ? "FULL" : "JOIN")}
+            <button className="big" disabled={full || locked} onClick={() => joinRoom({ id: room.id })}>
+              {locked ? t("FROM LEVEL {0}", INVASION_LEVEL) : t(full ? "FULL" : "JOIN")}
             </button>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   );

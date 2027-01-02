@@ -59,7 +59,39 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 #s-main > :not(.squad, .corner) { position: relative; }
 #s-main .col { width: min(300px, 80vw); }
 #menu #m-inv { border-color: #4a2e06; background: repeating-linear-gradient(-45deg, #0000 0 14px, #0003 14px 28px), linear-gradient(#c98a1c, #8f5b0c); color: #fff; }
+#menu #m-inv b { font-weight: inherit; }
 #menu #m-inv small { display: block; margin-top: 1px; font-size: 13px; font-weight: 500; line-height: 1.2; }
+/* Invasion before level 5: in chains (components/Invasion.tsx) */
+#menu .locked { position: relative; overflow: visible; cursor: not-allowed; }
+#menu #m-inv.locked { background: linear-gradient(#5d4a2a, #33291a); border-color: #17130c; color: #e9e2d4; text-shadow: 0 1px 3px #000; }
+#menu .kinds .locked:hover { border-color: var(--line); }
+.locked img { filter: grayscale(.85) brightness(.5); }
+.chains { position: absolute; inset: 0; pointer-events: none; }
+.chains i { position: absolute; height: 16px; background: url("../assets/chain.svg") repeat-x center; filter: drop-shadow(0 2px 2px #000a); }
+.chains svg { position: absolute; filter: drop-shadow(0 3px 4px #000b); }
+.chains rect { fill: #c9962f; stroke: #4b340a; stroke-width: 2; }
+.chains .shackle { fill: none; stroke: #b9c0c7; stroke-width: 6; }
+.chains .shine { stroke: #f4d286; stroke-width: 2; }
+.chains .hole { fill: #2a1d06; }
+/* the wide button: chains around both ends, the lock on the right */
+#m-inv .chains { overflow: clip; overflow-clip-margin: 5px; }
+#m-inv .chains i { width: 130px; top: calc(50% - 8px); left: -36px; rotate: 42deg; }
+#m-inv .chains i:nth-child(even) { rotate: -42deg; }
+#m-inv .chains i:nth-child(n+3) { left: auto; right: -36px; }
+#m-inv .chains svg { right: 11px; top: 50%; width: 36px; translate: 0 -46%; }
+#m-inv :is(b, small) { position: relative; z-index: 1; }
+@media (max-height: 560px) {
+  #m-inv .chains i { left: -66px; height: 11px; background-size: auto 11px; }
+  #m-inv .chains i:nth-child(n+3) { right: -66px; }
+  #m-inv .chains svg { right: -5px; top: 0; width: 25px; translate: 0 -28%; }
+  #m-inv .chains { overflow-clip-margin: 10px; }
+}
+/* the big card: chains across the picture */
+#k-inv .chains { bottom: 78px; overflow: hidden; }
+#k-inv .chains i { left: -10%; right: -10%; top: calc(50% - 8px); rotate: 27deg; }
+#k-inv .chains i:nth-child(2) { rotate: -27deg; }
+#k-inv .chains i:nth-child(n+3) { display: none; }
+#k-inv .chains svg { left: 50%; top: 50%; height: min(46%, 120px); translate: -50% -46%; }
 .logo { margin: 0; line-height: 1; }
 .logo span { display: block; width: max-content; font: 700 clamp(62px, 9.5vw, 132px)/.72 Caveat, cursive; color: #cf3029; text-shadow: 0 2px 0 #4d0d0c, 0 6px 18px #000a; transform: rotate(-6deg); transform-origin: 0 100%; }
 .logo b { display: block; padding-right: .05em; font: 900 clamp(62px, 9.5vw, 136px)/1 var(--display); letter-spacing: .04em; color: transparent; background: var(--chrome); background-clip: text; -webkit-background-clip: text; filter: drop-shadow(0 3px 0 #0009); }

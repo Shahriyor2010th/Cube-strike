@@ -4587,7 +4587,7 @@ const NET_FROM_HOST = {
   },
   /** The host starts a new match. */
   start(map, mode) {
-    if (!B8[map]) return;
+    if (!B8[map] || !window.mixNet.allows(mode)) return;
     netWait = true; netQueue = []; H.on = false;
     Z1 && document.exitPointerLock();
     invLeave();

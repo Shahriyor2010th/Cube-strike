@@ -12,7 +12,7 @@ export const SCREEN_GUIDE: Readonly<Record<string, readonly Step[]>> = {
   "s-main": [
     { text: "Hi, I'm Miss Seconds! Welcome to Mix-Strike. Let me show you around, it takes only a few seconds." },
     { at: "#m-start", text: "Here you start a match with bots." },
-    { at: "#m-inv", text: "Invasion! Hold the line against waves of robots, as long as you can." },
+    { at: "#m-inv", text: "Invasion! Hold the line against waves of robots. It opens at level 5." },
     { at: "#m-multi", text: "Here you play online with your friends." },
     { at: "#m-set", text: "Sound, bots and controls are in here." },
     { at: ".tasks > button", text: "And I have three tasks for you every day. They give XP! Now press START when you are ready." },
@@ -30,7 +30,7 @@ export const SCREEN_GUIDE: Readonly<Record<string, readonly Step[]>> = {
     { at: "#shopgrid .item", text: "Buy weapons and armor here. Kills and won rounds bring money." },
     { at: "#shopdone", text: "Done shopping? Press PLAY!" },
   ],
-  "s-kind": [{ at: "#k-inv", text: "Play the usual modes, or defend the line together with your friends!" }],
+  "s-kind": [{ at: "#k-inv", text: "Play the usual modes, or defend the line with your friends from level 5!" }],
   "s-end": [{ text: "Well played! Every match gives you XP, and my daily tasks give even more." }],
 };
 

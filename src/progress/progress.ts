@@ -3,6 +3,7 @@
  * and the menu components read the state with `useProgress`.
  */
 import { useSyncExternalStore } from "react";
+import { INVASION_LEVEL, standing } from "./levels";
 import { TASK_XP, tasksOf, today, type Task, type TaskEvent } from "./daily";
 
 const KEY = "mix-strike-progress";
@@ -151,3 +152,6 @@ const subscribe = (listener: () => void) => {
 };
 export const getProgress = () => state;
 export const useProgress = () => useSyncExternalStore(subscribe, () => state);
+
+export const invasionOpen = () => standing(state.xp).level >= INVASION_LEVEL;
+export const useInvasionOpen = () => useSyncExternalStore(subscribe, invasionOpen);

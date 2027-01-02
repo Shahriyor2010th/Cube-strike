@@ -3,6 +3,8 @@
  * the engine sends and receives the match through window.mixNet.
  */
 import { useSyncExternalStore } from "react";
+import { INVASION } from "../data/menuData";
+import { invasionOpen } from "../progress/progress";
 
 const SERVER = import.meta.env.VITE_SERVER_URL ?? `ws://${location.hostname}:8787`;
 const NAME_KEY = "mix-strike-player";
@@ -13,6 +15,7 @@ const PING = 5_000;
 const LOST_PINGS = 3;
 /** The server closed an unused connection. */
 const IDLE = 4000;
+const LOCKED = "This room plays Invasion. It opens at level 5.";
 const CHOOSING = "The host is still choosing a map, you will join automatically";
 
 export interface Room {
@@ -101,6 +104,13 @@ const mixNet = {
     Object.assign(seat, { map, mode });
     command({ a: "started", map, mode });
   },
+  /** The host of our room starts this mode: a player who has not unlocked it leaves. */
+  allows(mode: number): boolean {
+    if (!locked(mode)) return true;
+    command({ a: "leave" });
+    roomClosed(LOCKED);
+    return false;
+  },
   playing: () => command({ a: "playing" }),
   leave() {
     if (inRoom) command({ a: "leave" });
@@ -116,6 +126,8 @@ declare global {
   }
 }
 window.mixNet = mixNet;
+
+const locked = (mode: number) => mode === INVASION.value && !invasionOpen();
 
 function receiveMatch(data: string) {
   if (!inRoom) return;
@@ -145,6 +157,7 @@ function receiveCommand(message: ServerMessage) {
       enter(message.me, true);
       return mixNet.game?.host();
     case "joined":
+      if (!mixNet.allows(message.mode)) return;
       if (inRoom) mixNet.game?.closed(); // somebody else runs our match now
       seat = { ...(inRoom ? seat : request), id: message.id, key: undefined, map: message.map, mode: message.mode };
       enter(message.me, false);

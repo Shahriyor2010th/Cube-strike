@@ -396,7 +396,7 @@ export const LINES = {
     ["Level {0}! Soon you'll be teaching me.", "Уровень {0}! Скоро ты меня учить будешь."],
   ],
   bye: [
-    ["Level 5! You're a real Soldier now, and you don't need me at your side. It was the best time of my life, and I know a lot about time. Find me at the daily tasks!", "Пятый уровень! Теперь ты настоящий солдат, и нянька тебе не нужна. Это было лучшее время в моей жизни, а уж во времени я разбираюсь. Ищи меня в заданиях дня!"],
+    ["Level 5! You're a real Soldier now, Invasion is open, and you don't need me at your side. It was the best time of my life, and I know a lot about time. Find me at the daily tasks!", "Пятый уровень! Теперь ты настоящий солдат, Вторжение открыто, и нянька тебе не нужна. Это было лучшее время в моей жизни, а уж во времени я разбираюсь. Ищи меня в заданиях дня!"],
   ],
 } as const satisfies Record<string, readonly Line[]>;
 

@@ -1,5 +1,7 @@
 /** Levels and ranks. The names also need a Russian text in src/i18n/ru.ts. */
 export const MAX_LEVEL = 50;
+/** Invasion is locked before this level. */
+export const INVASION_LEVEL = 5;
 
 const RANKS = [
   { level: 1, name: "Recruit" },

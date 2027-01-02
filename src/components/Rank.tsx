@@ -1,5 +1,5 @@
 import { t } from "../i18n";
-import { standing, type Standing } from "../progress/levels";
+import { INVASION_LEVEL, standing, type Standing } from "../progress/levels";
 import { useProgress } from "../progress/progress";
 
 const STAR = "m0-6 1.8 3.8 4.2.6-3 2.9.7 4.2L0 3.5l-3.7 2 .7-4.2-3-2.9 4.2-.6z";
@@ -72,6 +72,7 @@ export function RewardPanel() {
         <b>
           {levelUp && <mark>{t(now.rank > old.rank ? "NEW RANK!" : "LEVEL UP!")}</mark>} {levelText(now)}
         </b>
+        {old.level < INVASION_LEVEL && now.level >= INVASION_LEVEL && <mark>{t("Invasion is open now!")}</mark>}
         <Bar now={now} from={levelUp ? 0 : old.into} />
         <small>{xpText(now)}</small>
       </div>

@@ -1,5 +1,6 @@
 import classic from "../assets/classic.webp";
 import invasion from "../assets/invasion.webp";
+import { InvasionButton } from "../components/Invasion";
 import { RangeField } from "../components/RangeField";
 import { HOST_BOTS, HOST_TEAM } from "../data/menuData";
 import { t } from "../i18n";
@@ -17,11 +18,7 @@ export function KindScreen() {
           <b>{t("CLASSIC MATCHES")}</b>
           <small>{t("10 maps and 5 modes")}</small>
         </button>
-        <button id="k-inv">
-          <img src={invasion} alt="" />
-          <b>{t("INVASION")}</b>
-          <small>{t("Hold the line together")}</small>
-        </button>
+        <InvasionButton id="k-inv" picture={invasion} note={t("Hold the line together")} />
       </main>
       <footer>
         <div className="btns">

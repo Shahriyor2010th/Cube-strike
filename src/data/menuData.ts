@@ -133,7 +133,7 @@ export const TIPS: ReadonlyArray<readonly [string, string]> = [
   ["Classic mode", "One random terrorist carries the bomb and plants it at A or B. Planting takes 4 seconds, and the bomb explodes 22 seconds later. Special Forces win by stopping the terrorists or when the 3 minutes run out. A dropped bomb can be picked up by any terrorist."],
   ["One Shot", "Everyone is your enemy and has a Desert Eagle with one bullet and a katana. Every hit kills, and every kill gives you one more bullet. If you miss, only the katana is left. The first player with 15 kills wins, or the best one after 5 minutes. After coming back you are safe for 1.5 seconds, until you attack."],
   ["Gun Game", "Everyone is your enemy and starts with the UZI Pro. Every 3 kills give you the next of 12 weapons. The last one is the katana: the first player to get a katana kill wins. There is no shop, and spare ammo never runs out. After 20 minutes the highest level wins."],
-  ["Invasion", "Robots attack in waves, and the shop opens between them. The green containers behind the sandbags fill all your weapons 5 times. An empty one can be refilled for $5000. Online, up to 10 players defend the line together."],
+  ["Invasion", "Opens at level 5. Robots attack in waves, and the shop opens between them. The green containers behind the sandbags fill all your weapons 5 times. An empty one can be refilled for $5000. Online, up to 10 players defend the line together."],
   ["Shop", isTouch
     ? "Tap SHOP in the first 25 seconds of a round. Win rounds and get kills to earn money."
     : "Press B in the first 25 seconds of a round. Win rounds and get kills to earn money."],
